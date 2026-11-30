@@ -89,11 +89,14 @@ Os defensores representam figuras da vida universitária e os inimigos represent
 |----------|------|------|------|------|-----------|-----------------|
 |🛡️ Estudante de Informática| 50 | 5 | - | - | 10 | - |
 |👾 Prova Surpresa | 25 | 5 | - | - | - | 20 |
-|🛡️ Professor de Calculo | 75 | 25 | - | - | 50 | - |
-|👾 Prazo de entrega | 50 | 10 | - | - | - | 10 |
-|🛡️ Monitor da turma | 50 | - | 20 | - | 35 | - |
-|👾 Reprovacao | 150 | 25 | - | - | - | 5 |
-|🛡️ Cozinheiro do RU | 30 | - | - | 25 | 25 | - |   
+|🛡️ Professor de Cálculo | 75 | 25 | - | - | 50 | - |
+|👾 Prazo de Entrega | 50 | 10 | - | - | - | 10 |
+|🛡️ Monitor da Turma | 50 | - | 20 | - | 35 | - |
+|👾 Reprovação | 150 | 25 | - | - | - | 5 |
+|🛡️ Cozinheiro do RU | 30 | - | - | 25 | 25 | - |
+
+> Dentro do código, para fins de testes, foram usados medidas de passo para avaliar o andamento.
+> Por exemplo, 10 passos das entidades equivaleria a 1 segundo.
 
 ---
 
