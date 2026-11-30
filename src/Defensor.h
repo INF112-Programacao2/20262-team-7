@@ -13,15 +13,15 @@ private:
   int intervalo_acao;
   int tempo_desde_ultima_acao;
   bool ja_agiu;
-  // Talvez essas duas ultimas variaveis não sejam necessarias
-  // Depende se será implementado uma animacao para os ataques
+  // Talvez essas duas últimas variáveis não sejam necessárias
+  // Depende se será implementado uma animação para os ataques
 
 protected:
   // Conta um passo e diz se o intervalo entre duas ações já passou.
   bool pronto_para_agir();
   void reiniciar_intervalo();
 
-  // Inimigo vivo mais próximo à frente, na mesma linha e dentro do alcance, ou nullptr.
+  // Inimigo vivo mais próximo à frente, na mesma linha e dentro do alcance, ou nullptr caso não haja
   Inimigo* inimigo_no_alcance(Tabuleiro& tabuleiro);
 
 public:

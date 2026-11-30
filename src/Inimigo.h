@@ -22,7 +22,7 @@ public:
   Inimigo(int linha, double coluna, int vida_maxima, double _velocidade, int _dano, int _intervalo_ataque, int _recompensa);
   virtual ~Inimigo();
   virtual std::string get_nome() const = 0;
-  // Nao é chefe, até que a subclasse diga o contrário
+  // Não é chefe, até que a subclasse diga o contrário
   virtual bool eh_chefe();
 
   // Comportamento comum: ataca o defensor encostado à frente ou anda em direção
