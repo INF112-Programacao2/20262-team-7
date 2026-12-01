@@ -1,6 +1,6 @@
 #include "EstadoNaoIniciada.h"
 #include "EstadoEmAndamento.h"
-#include "Partida.h"
+#include "../Partida.h"
  
 EstadoNaoIniciada::EstadoNaoIniciada(Partida* partida) : partida(partida) {
 }
