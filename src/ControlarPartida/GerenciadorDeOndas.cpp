@@ -45,6 +45,15 @@ void GerenciadorDeOndas::gerarInimigos(Tabuleiro& tabuleiro) {
     _passoDaOnda++;
 }
 
+void GerenciadorDeOndas::aumentarDificuldade() {
+    if (_ondaAtual >= getTotalOndas() - 1)
+        return;
+
+    _ondaAtual++;
+    _fatorReforco *= AUMENTO_POR_ONDA;
+    prepararOnda();
+}
+
 bool GerenciadorDeOndas::ondaTerminou(const Tabuleiro& tabuleiro) const {
     return _proxima >= _aparicoes.size() && !tabuleiro.tem_inimigos();
 }

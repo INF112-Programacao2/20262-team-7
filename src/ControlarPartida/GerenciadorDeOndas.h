@@ -29,6 +29,9 @@ private:
     int _contadorLinha;                // distribui os inimigos entre as linhas, em rodízio
     double _fatorReforco;              // multiplica a vida dos inimigos que entram
 
+    // A cada onda, a vida dos inimigos que entram é multiplicada por este valor
+    static constexpr double AUMENTO_POR_ONDA = 1.25;
+
     // Monta a lista de aparições da onda atual a partir do cronograma
     void prepararOnda();
 
@@ -40,6 +43,10 @@ public:
     // que já devem ter aparecido. Eles nascem fora do tabuleiro, à direita,
     // e as linhas são usadas em rodízio.
     void gerarInimigos(Tabuleiro& tabuleiro);
+
+    // Passa para a próxima onda e deixa os inimigos mais resistentes.
+    // Na última onda, não faz nada.
+    void aumentarDificuldade();
 
     // Verdadeiro quando todos os inimigos da onda já entraram e não resta nenhum no tabuleiro
     bool ondaTerminou(const Tabuleiro& tabuleiro) const;
