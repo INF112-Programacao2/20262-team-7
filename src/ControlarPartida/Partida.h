@@ -24,6 +24,9 @@ private:
     Nucleo* nucleo;
     GerenciadorDeOndas* ondas;
 
+    // Depois de cada ciclo: declara derrota ou vitória, ou passa para a próxima onda
+    void verificarFim();
+
     void montar();   // cria os objetos com os parâmetros da fase
     void liberar();  // apaga os objetos criados por montar()
 

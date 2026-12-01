@@ -52,6 +52,19 @@ void Partida::executarCiclo() {
     tabuleiro->atualizar_entidades(*economia, *nucleo);
     tabuleiro->avancar_projeteis();
     tabuleiro->remover_destruidos(*economia);
+
+    verificarFim();
+}
+
+void Partida::verificarFim() {
+    // A derrota vem primeiro: se o último inimigo derrubou o núcleo, o jogador perdeu
+    if (!nucleo->estaVivo()) {
+        declararDerrota();
+    } else if (ondas->ultimaOndaTerminou(*tabuleiro)) {
+        declararVitoria();
+    } else if (ondas->ondaTerminou(*tabuleiro)) {
+        ondas->aumentarDificuldade();
+    }
 }
 
 void Partida::setEstado(EstadoPartidaIF* estado) {
