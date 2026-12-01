@@ -1,6 +1,8 @@
 #ifndef FASE_H
 #define FASE_H
 
+#include <string>
+
 class Fase {
 private:
     std::string _nome;
