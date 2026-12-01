@@ -25,6 +25,9 @@ private:
     int _ondaAtual;                    // posição no cronograma (começa em 0)
     std::vector<Aparicao> _aparicoes;  // da onda atual, em ordem de passo
     std::size_t _proxima;              // próxima aparição a ser executada
+    int _passoDaOnda;                  // passos desde que a onda atual começou
+    int _contadorLinha;                // distribui os inimigos entre as linhas, em rodízio
+    double _fatorReforco;              // multiplica a vida dos inimigos que entram
 
     // Monta a lista de aparições da onda atual a partir do cronograma
     void prepararOnda();
@@ -32,6 +35,11 @@ private:
 public:
     // Lança std::invalid_argument se a fase não tiver pelo menos 1 linha e 1 coluna
     GerenciadorDeOndas(const Fase& fase);
+
+    // Avança um passo de tempo: faz entrar no tabuleiro os inimigos da onda
+    // que já devem ter aparecido. Eles nascem fora do tabuleiro, à direita,
+    // e as linhas são usadas em rodízio.
+    void gerarInimigos(Tabuleiro& tabuleiro);
 
     // Verdadeiro quando todos os inimigos da onda já entraram e não resta nenhum no tabuleiro
     bool ondaTerminou(const Tabuleiro& tabuleiro) const;
