@@ -2,23 +2,36 @@
 #define FASE_H
 
 #include <string>
+#include <vector>
+#include "ConfigOnda.h"
 
 class Fase {
 private:
     std::string _nome;
     std::string _dificuldade;
+    int _linhas;
+    int _colunas;
     int _saldoInicial;
     int _vidaInicialNucleo;
-    int _tamanhoTabuleiro;
-    
+    std::vector<std::string> _defensoresDisponiveis; // nomes aceitos pela FabricaDeEntidades
+    std::vector<ConfigOnda> _cronograma;             // uma entrada por onda
+
 public:
-    Fase(const std::string& nome, const std::string& dificuldade, int saldoInicial, int vidaInicialNucleo, int tamanhoTabuleiro);
+    Fase(const std::string& nome, const std::string& dificuldade,
+         int linhas, int colunas, int saldoInicial, int vidaInicialNucleo,
+         const std::vector<std::string>& defensoresDisponiveis,
+         const std::vector<ConfigOnda>& cronograma);
+
     void getInfo() const;
     std::string getNome() const;
     std::string getDificuldade() const;
+    int getLinhas() const;
+    int getColunas() const;
     int getSaldoInicial() const;
     int getVidaInicialNucleo() const;
-    int getTamanhoTabuleiro() const;
+    const std::vector<std::string>& getDefensoresDisponiveis() const;
+    const std::vector<ConfigOnda>& getCronograma() const;
+    int getTotalOndas() const;
 };
 
 #endif // FASE_H
