@@ -24,3 +24,7 @@ void EstadoEmAndamento::finalizarPartida() {
     partida->setEstado(new EstadoDerrota(partida));
 }
  
+
+bool EstadoEmAndamento::estaEmAndamento() const {
+    return true;
+}

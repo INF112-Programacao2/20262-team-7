@@ -43,8 +43,15 @@ void Partida::liberar() {
 }
 
 void Partida::executarCiclo() {
-    // TODO: atualizar tabuleiro, ondas, economia etc.
-    // TODO: somar o tempo em tempoDecorrido (só quando a partida estiver em andamento)
+    if (!estaEmAndamento()) {
+        return;
+    }
+
+    tempoDecorrido += PASSO_DE_TEMPO;
+    ondas->gerarInimigos(*tabuleiro);
+    tabuleiro->atualizar_entidades(*economia, *nucleo);
+    tabuleiro->avancar_projeteis();
+    tabuleiro->remover_destruidos(*economia);
 }
 
 void Partida::setEstado(EstadoPartidaIF* estado) {
@@ -81,6 +88,10 @@ void Partida::finalizarPartida() {
     if (estadoAtual) {
         estadoAtual->finalizarPartida();
     }
+}
+
+bool Partida::estaEmAndamento() const {
+    return estadoAtual != nullptr && estadoAtual->estaEmAndamento();
 }
 
 void Partida::declararVitoria() {

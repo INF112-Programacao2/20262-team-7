@@ -11,6 +11,9 @@ class GerenciadorDeOndas;
 
 class Partida : public EstadoPartidaIF {
 private:
+    // Sem relógio ainda, 1 ciclo = 1 passo = 0,1 segundo (a mesma convenção dos testes)
+    static constexpr float PASSO_DE_TEMPO = 0.1f;
+
     Fase fase;
     EstadoPartidaIF* estadoAtual;
     float tempoDecorrido;
@@ -33,6 +36,7 @@ public:
     Partida(const Partida&) = delete;
     Partida& operator=(const Partida&) = delete;
 
+    // Avança 1 passo (0,1 s) se a partida estiver em andamento; nos outros estados não faz nada
     void executarCiclo();
     void setEstado(EstadoPartidaIF* estado);
     EstadoPartidaIF* getEstado() const;
@@ -41,6 +45,7 @@ public:
     void pausarPartida() override;
     void retomarPartida() override;
     void finalizarPartida() override;
+    bool estaEmAndamento() const override;
 
     // Usados pela lógica do jogo para encerrar a partida
     void declararVitoria();
