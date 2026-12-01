@@ -12,7 +12,7 @@ class GerenciadorDeOndas;
 class Partida : public EstadoPartidaIF {
 private:
     // Sem relógio ainda, 1 ciclo = 1 passo = 0,1 segundo (a mesma convenção dos testes)
-    static constexpr float PASSO_DE_TEMPO = 0.1f;
+    const float PASSO_DE_TEMPO = 0.1f;
 
     Fase fase;
     EstadoPartidaIF* estadoAtual;

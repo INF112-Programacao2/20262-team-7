@@ -30,7 +30,7 @@ private:
     double _fatorReforco;              // multiplica a vida dos inimigos que entram
 
     // A cada onda, a vida dos inimigos que entram é multiplicada por este valor
-    static constexpr double AUMENTO_POR_ONDA = 1.25;
+    const double AUMENTO_POR_ONDA = 1.25;
 
     // Monta a lista de aparições da onda atual a partir do cronograma
     void prepararOnda();
