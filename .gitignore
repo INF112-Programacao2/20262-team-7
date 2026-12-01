@@ -1,5 +1,7 @@
 testes/teste_*
 !testes/teste_*.cpp
+testes/testes_desatualizados/teste_*
+!testes/testes_desatualizados/teste_*.cpp
+*.exe
 .vscode/
-*.o
-tower_defense
+
