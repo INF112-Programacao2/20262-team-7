@@ -103,6 +103,12 @@ void Partida::finalizarPartida() {
     }
 }
 
+void Partida::reiniciarPartida() {
+    liberar();
+    montar();
+    setEstado(new EstadoNaoIniciada(this));
+}
+
 bool Partida::estaEmAndamento() const {
     return estadoAtual != nullptr && estadoAtual->estaEmAndamento();
 }

@@ -50,6 +50,10 @@ public:
     void finalizarPartida() override;
     bool estaEmAndamento() const override;
 
+    // Volta a fase ao estado inicial (tabuleiro vazio, saldo, núcleo e ondas do começo)
+    // e a partida para "não iniciada". A confirmação do jogador é feita pela interface.
+    void reiniciarPartida();
+
     // Usados pela lógica do jogo para encerrar a partida
     void declararVitoria();
     void declararDerrota();
