@@ -1,0 +1,44 @@
+#include <algorithm>
+#include <stdexcept>
+#include "GerenciadorDeOndas.h"
+#include "Fase.h"
+#include "../Tabuleiro.h"
+
+GerenciadorDeOndas::GerenciadorDeOndas(const Fase& fase)
+    : _cronograma(fase.getCronograma()), _linhas(fase.getLinhas()), _colunas(fase.getColunas()),
+      _ondaAtual(0), _proxima(0) {
+    if (_linhas <= 0 || _colunas <= 0)
+        throw std::invalid_argument("A fase precisa ter pelo menos 1 linha e 1 coluna.");
+    prepararOnda();
+}
+
+void GerenciadorDeOndas::prepararOnda() {
+    _aparicoes.clear();
+    _proxima = 0;
+    if (_ondaAtual >= getTotalOndas())
+        return;
+
+    for (const GrupoDeInimigos& grupo : _cronograma[_ondaAtual].grupos)
+        for (int i = 0; i < grupo.quantidade; i++)
+            _aparicoes.push_back({i * grupo.intervaloPassos, grupo.tipo});
+
+    // stable_sort mantém a ordem dos grupos quando dois inimigos entram no mesmo passo
+    std::stable_sort(_aparicoes.begin(), _aparicoes.end(),
+        [](const Aparicao& a, const Aparicao& b) { return a.passo < b.passo; });
+}
+
+bool GerenciadorDeOndas::ondaTerminou(const Tabuleiro& tabuleiro) const {
+    return _proxima >= _aparicoes.size() && !tabuleiro.tem_inimigos();
+}
+
+bool GerenciadorDeOndas::ultimaOndaTerminou(const Tabuleiro& tabuleiro) const {
+    return _ondaAtual >= getTotalOndas() - 1 && ondaTerminou(tabuleiro);
+}
+
+int GerenciadorDeOndas::getOndaAtual() const {
+    return _ondaAtual + 1;
+}
+
+int GerenciadorDeOndas::getTotalOndas() const {
+    return (int)_cronograma.size();
+}
