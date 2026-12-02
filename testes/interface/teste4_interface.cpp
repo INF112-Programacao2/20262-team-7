@@ -21,7 +21,6 @@ int main() {
 
         Aplicacao app;
         app.setPartida(&partida);
-        partida.iniciarPartida();
         app.rodar();
     } catch (const ImagemNaoEncontradaException& e) {
         std::cerr << "[ERRO] " << e.what() << "\n"

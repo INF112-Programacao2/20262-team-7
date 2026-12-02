@@ -26,10 +26,20 @@ public:
 
     static inline const std::string DIR_FONTES = "assets/fontes/"; 
 
-    void desenharCardsHUD(sf::RenderWindow& janela, const std::vector<std::string>& disponiveis, const std::string& selecionado);
+    void desenharCardsHUD(sf::RenderWindow& janela, const std::vector<std::string>& disponiveis, const std::string& selecionado, int saldo);
 
     // Retorna true se clicou em algum card e atualiza 'selecionado'
     bool selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string>& disponiveis, std::string& selecionado) const;
+
+    // Tela inicial: título e botões. 'mouse' serve para destacar o botão sob o cursor
+    void desenharMenu(sf::RenderWindow& janela, sf::Vector2f mouse);
+    bool cliqueJogar(sf::Vector2f pos) const;
+    bool cliqueSair(sf::Vector2f pos) const;
+        // Tela de pause
+    void desenharPause(sf::RenderWindow& janela, sf::Vector2f mouse);
+    bool cliqueContinuar(sf::Vector2f pos) const;
+    bool cliqueReiniciar(sf::Vector2f pos) const;
+    bool cliqueMenuPrincipal(sf::Vector2f pos) const;
 
 private:
     struct Personagem {
@@ -43,12 +53,23 @@ private:
     // Desenha a imagem centralizada no ponto (x, y), em pixels, ajustada ao tamanho de um tile
     void desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y);
 
+    int custoDoDefensor(const std::string& id);
+
     std::vector<Personagem> m_personagens;
     std::map<std::string, sf::Texture> m_texturas;
+    std::map<std::string, int> m_custos;
 
     sf::Font m_fonte;
 
     sf::FloatRect areaCard(int indice) const;
+
+    sf::FloatRect areaBotaoJogar() const;
+    sf::FloatRect areaBotaoSair() const;
+    sf::FloatRect areaBotaoContinuar() const;
+    sf::FloatRect areaBotaoReiniciar() const;
+    sf::FloatRect areaBotaoMenuPrincipal() const;
+    void desenharBotao(sf::RenderWindow& janela, sf::FloatRect area,
+                       const std::string& texto, bool destacado);
 };
 
 #endif

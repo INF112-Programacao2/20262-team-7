@@ -1,7 +1,9 @@
 #include "core/interface.h"
 #include <algorithm>
+#include <exception>
 #include <iostream>
 #include "Tabuleiro.h"
+#include "FabricaDeEntidades.h"
 #include "Defensor.h"
 #include "Inimigo.h"
 #include "Projetil.h"
@@ -176,9 +178,7 @@ sf::FloatRect Interface::areaCard(int indice) const {
     return sf::FloatRect({x, topoY}, {largura, altura});
 }
 
-void Interface::desenharCardsHUD(sf::RenderWindow& janela,
-                                 const std::vector<std::string>& disponiveis,
-                                 const std::string& selecionado) {
+void Interface::desenharCardsHUD(sf::RenderWindow& janela, const std::vector<std::string>& disponiveis, const std::string& selecionado, int saldo) {
     auto imagemDoDefensor = [](const std::string& id) -> std::string {
         if (id == "estudante")  return "aluno.png";
         if (id == "professor")  return "Professor.png";
@@ -215,7 +215,44 @@ void Interface::desenharCardsHUD(sf::RenderWindow& janela,
         if (!arquivo.empty()) {
             desenharImagem(janela, arquivo, rect.position.x + 38.f, rect.position.y + 25.f);
         }
+
+                // Custo do defensor
+        const int custo = custoDoDefensor(id);
+        if (custo >= 0) {
+            const bool semSaldo = custo > saldo;
+
+            // Escurece o card se o jogador não tem fichas suficientes (opcional)
+            if (semSaldo) {
+                sf::RectangleShape escuro(rect.size);
+                escuro.setPosition(rect.position);
+                escuro.setFillColor(sf::Color(0, 0, 0, 140));
+                janela.draw(escuro);
+            }
+
+            sf::Text txtCusto(m_fonte, std::to_string(custo), 14);
+            txtCusto.setFillColor(semSaldo ? sf::Color(255, 90, 90) : sf::Color(255, 225, 90));
+            txtCusto.setOutlineColor(sf::Color::Black);
+            txtCusto.setOutlineThickness(1.5f);
+            txtCusto.setPosition({rect.position.x + 4.f, rect.position.y + 22.f});
+            janela.draw(txtCusto);
+        }
     }
+}
+
+int Interface::custoDoDefensor(const std::string& id) {
+    auto it = m_custos.find(id);
+    if (it != m_custos.end()) return it->second;
+
+    int custo = -1;
+    try {
+        Defensor* d = FabricaDeEntidades::criar_defensor(id); // so para ler o custo
+        custo = d->get_custo();
+        delete d;
+    } catch (const std::exception&) {
+        // id desconhecido: o card fica sem custo
+    }
+    m_custos[id] = custo;
+    return custo;
 }
 
 bool Interface::selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string>& disponiveis, std::string& selecionado) const {
@@ -228,4 +265,115 @@ bool Interface::selecionarCardHUD(sf::Vector2f pos, const std::vector<std::strin
         }
     }
     return false;
+}
+
+sf::FloatRect Interface::areaBotaoJogar() const {
+    return sf::FloatRect({300.f, 280.f}, {200.f, 56.f});
+}
+
+sf::FloatRect Interface::areaBotaoSair() const {
+    return sf::FloatRect({300.f, 360.f}, {200.f, 56.f});
+}
+
+bool Interface::cliqueJogar(sf::Vector2f pos) const {
+    return areaBotaoJogar().contains(pos);
+}
+
+bool Interface::cliqueSair(sf::Vector2f pos) const {
+    return areaBotaoSair().contains(pos);
+}
+
+void Interface::desenharBotao(sf::RenderWindow& janela, sf::FloatRect area,
+                              const std::string& texto, bool destacado) {
+    sf::RectangleShape fundo(area.size);
+    fundo.setPosition(area.position);
+    fundo.setFillColor(destacado ? sf::Color(60, 60, 20, 220) : sf::Color(0, 0, 0, 180));
+    fundo.setOutlineColor(destacado ? sf::Color(255, 220, 60) : sf::Color(255, 255, 255, 120));
+    fundo.setOutlineThickness(2.f);
+    janela.draw(fundo);
+
+    sf::Text t(m_fonte, texto, 26);
+    t.setFillColor(destacado ? sf::Color(255, 220, 60) : sf::Color::White);
+    // Centraliza o texto no meio do botão
+    sf::FloatRect b = t.getLocalBounds();
+    t.setOrigin({b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f});
+    t.setPosition({area.position.x + area.size.x / 2.f,
+                   area.position.y + area.size.y / 2.f});
+    janela.draw(t);
+}
+
+void Interface::desenharMenu(sf::RenderWindow& janela, sf::Vector2f mouse) {
+    // Camada escura por cima do mapa, para o texto ficar legível
+    sf::RectangleShape escuro({800.f, 600.f});
+    escuro.setFillColor(sf::Color(0, 0, 0, 150));
+    janela.draw(escuro);
+
+    // Título
+    sf::Text titulo(m_fonte, "Tower Defense UFV", 56);
+    titulo.setFillColor(sf::Color(255, 225, 90));
+    titulo.setOutlineColor(sf::Color::Black);
+    titulo.setOutlineThickness(3.f);
+    sf::FloatRect bt = titulo.getLocalBounds();
+    titulo.setOrigin({bt.position.x + bt.size.x / 2.f, bt.position.y + bt.size.y / 2.f});
+    titulo.setPosition({400.f, 170.f});
+    janela.draw(titulo);
+
+    // Subtítulo
+    sf::Text sub(m_fonte, "Defenda o campus!", 22);
+    sub.setFillColor(sf::Color::White);
+    sub.setOutlineColor(sf::Color::Black);
+    sub.setOutlineThickness(2.f);
+    sf::FloatRect bs = sub.getLocalBounds();
+    sub.setOrigin({bs.position.x + bs.size.x / 2.f, bs.position.y + bs.size.y / 2.f});
+    sub.setPosition({400.f, 225.f});
+    janela.draw(sub);
+
+    // Botões (ficam amarelos quando o mouse está em cima)
+    desenharBotao(janela, areaBotaoJogar(), "Jogar", areaBotaoJogar().contains(mouse));
+    desenharBotao(janela, areaBotaoSair(),  "Sair",  areaBotaoSair().contains(mouse));
+}
+
+sf::FloatRect Interface::areaBotaoContinuar() const {
+    return sf::FloatRect({280.f, 250.f}, {240.f, 56.f});
+}
+
+sf::FloatRect Interface::areaBotaoReiniciar() const {
+    return sf::FloatRect({280.f, 320.f}, {240.f, 56.f});
+}
+
+sf::FloatRect Interface::areaBotaoMenuPrincipal() const {
+    return sf::FloatRect({280.f, 390.f}, {240.f, 56.f});
+}
+
+bool Interface::cliqueContinuar(sf::Vector2f pos) const {
+    return areaBotaoContinuar().contains(pos);
+}
+
+bool Interface::cliqueReiniciar(sf::Vector2f pos) const {
+    return areaBotaoReiniciar().contains(pos);
+}
+
+bool Interface::cliqueMenuPrincipal(sf::Vector2f pos) const {
+    return areaBotaoMenuPrincipal().contains(pos);
+}
+
+void Interface::desenharPause(sf::RenderWindow& janela, sf::Vector2f mouse) {
+    // Camada escura por cima do jogo congelado
+    sf::RectangleShape escuro({800.f, 600.f});
+    escuro.setFillColor(sf::Color(0, 0, 0, 160));
+    janela.draw(escuro);
+
+    // Título
+    sf::Text titulo(m_fonte, "Pausado", 52);
+    titulo.setFillColor(sf::Color(255, 225, 90));
+    titulo.setOutlineColor(sf::Color::Black);
+    titulo.setOutlineThickness(3.f);
+    sf::FloatRect bt = titulo.getLocalBounds();
+    titulo.setOrigin({bt.position.x + bt.size.x / 2.f, bt.position.y + bt.size.y / 2.f});
+    titulo.setPosition({400.f, 180.f});
+    janela.draw(titulo);
+
+    desenharBotao(janela, areaBotaoContinuar(),     "Continuar",      areaBotaoContinuar().contains(mouse));
+    desenharBotao(janela, areaBotaoReiniciar(),     "Reiniciar",      areaBotaoReiniciar().contains(mouse));
+    desenharBotao(janela, areaBotaoMenuPrincipal(), "Menu principal", areaBotaoMenuPrincipal().contains(mouse));
 }
