@@ -1,5 +1,5 @@
 #include "EstadoDerrota.h"
-#include "Partida.h"
+#include "../Partida.h"
  
 EstadoDerrota::EstadoDerrota(Partida* partida) : partida(partida) {
 }

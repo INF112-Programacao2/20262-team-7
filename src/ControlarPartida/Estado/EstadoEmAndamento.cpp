@@ -1,7 +1,7 @@
 #include "EstadoEmAndamento.h"
 #include "EstadoPausada.h"
 #include "EstadoDerrota.h"
-#include "Partida.h"
+#include "../Partida.h"
  
 EstadoEmAndamento::EstadoEmAndamento(Partida* partida) : partida(partida) {
 }
@@ -24,3 +24,7 @@ void EstadoEmAndamento::finalizarPartida() {
     partida->setEstado(new EstadoDerrota(partida));
 }
  
+
+bool EstadoEmAndamento::estaEmAndamento() const {
+    return true;
+}

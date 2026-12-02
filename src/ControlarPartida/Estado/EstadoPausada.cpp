@@ -1,7 +1,7 @@
 #include "EstadoPausada.h"
 #include "EstadoEmAndamento.h"
 #include "EstadoDerrota.h"
-#include "Partida.h"
+#include "../Partida.h"
  
 EstadoPausada::EstadoPausada(Partida* partida) : partida(partida) {
 }

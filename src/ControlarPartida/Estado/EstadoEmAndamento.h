@@ -16,6 +16,7 @@ public:
     void pausarPartida() override;
     void retomarPartida() override;
     void finalizarPartida() override;
+    bool estaEmAndamento() const override;
 };
  
 #endif // EstadoEmAndamento_h
