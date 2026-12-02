@@ -35,6 +35,8 @@ private:
     // Mesmo valor do passo da Partida (1 ciclo = 0,1 s)
     static constexpr float PASSO_DE_TEMPO = 0.1f;
     float m_acumulador = 0.0f;
+    
+    void tratarClique(sf::Vector2f pos);   // pos em coordenadas do mapa (800x600)
 };
 
 #endif

@@ -1,6 +1,7 @@
 #include "core/core.h"
 #include "ControlarPartida/Partida.h"
 #include "Tabuleiro.h"
+#include <cmath>
 
 Aplicacao::Aplicacao(bool mostrarPersonagens)
     : m_janela(sf::VideoMode({1200, 900}), "Tower Defense",
@@ -34,6 +35,11 @@ void Aplicacao::processarEventos() {
         else if (const auto* tecla = evento->getIf<sf::Event::KeyPressed>()) {
             if (tecla->code == sf::Keyboard::Key::Space && m_partida) {
                 alternarPartida();
+            }
+        }   else if (const auto* clique = evento->getIf<sf::Event::MouseButtonPressed>()) {
+            if (clique->button == sf::Mouse::Button::Left) {
+                // mapPixelToCoords corrige a escala
+                tratarClique(m_janela.mapPixelToCoords(clique->position));
             }
         }
     }
@@ -77,4 +83,11 @@ void Aplicacao::desenhar() {
     }
 
     m_janela.display();
+}
+
+void Aplicacao::tratarClique(sf::Vector2f pos) {
+    int linha  = static_cast<int>(std::floor(pos.y / Mapa::TAMANHO_TILE)) - Mapa::LINHAS_HUD;
+    int coluna = static_cast<int>(std::floor(pos.x / Mapa::TAMANHO_TILE)) - Mapa::COLUNA_INICIO_JOGO;
+    std::cout << "[clique] (" << pos.x << ", " << pos.y << ") -> celula ("
+              << linha << ", " << coluna << ")\n";
 }
