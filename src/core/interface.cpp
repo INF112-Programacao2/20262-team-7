@@ -5,6 +5,9 @@
 #include "Defensor.h"
 #include "Inimigo.h"
 #include "Projetil.h"
+#include "ControlarPartida/Partida.h"
+#include "ControlarPartida/Economia.h"
+#include "ControlarPartida/Nucleo.h"
 
 namespace {
     // get_nome() de cada personagem -> arquivo em assets/imagens/
@@ -45,6 +48,12 @@ Interface::Interface() {
     // Carrega as imagens uma unica vez (se alguma faltar, lanca excecao aqui)
     for (const Personagem& p : m_personagens) {
         textura(p.imagem);
+            textura("ficha.ru.png");
+
+        const std::string fonte = DIR_FONTES + "PixelifySans-Bold.ttf";
+        if (!m_fonte.openFromFile(fonte)) {
+            throw ImagemNaoEncontradaException(fonte); 
+        }
     }
 }
 
@@ -109,4 +118,49 @@ void Interface::desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tab
         bola.setPosition({pixelX(p->get_coluna()), pixelY(p->get_linha())});
         janela.draw(bola);
     }
+}
+
+void Interface::desenharHUD(sf::RenderWindow& janela, Partida& partida) {
+    auto desenharBox = [&](float x, float y, float largura, float altura) {
+        sf::RectangleShape fundo({largura, altura});
+        fundo.setPosition({x, y});
+        fundo.setFillColor(sf::Color(0, 0, 0, 160));
+        fundo.setOutlineColor(sf::Color(255, 255, 255, 60));
+        fundo.setOutlineThickness(1.f);
+        janela.draw(fundo);
+    };
+
+    auto configurarTexto = [&](sf::Text& texto, float x, float y, sf::Color cor = sf::Color::White) {
+        texto.setFillColor(cor);
+        texto.setOutlineColor(sf::Color::Black);
+        texto.setOutlineThickness(2.f);
+        texto.setPosition({x, y});
+    };
+
+    const float hudY = 12.f;
+    const float hudAltura = 38.f;
+    const float centroIconeY = hudY + hudAltura / 2.f;
+
+    // 1. Saldo (Fichas do RU)
+    desenharBox(10.f, hudY, 110.f, hudAltura);
+    desenharImagem(janela, "ficha.ru.png", 30.f, centroIconeY);
+
+    sf::Text saldo(m_fonte, std::to_string(partida.getEconomia().getSaldo()), 22);
+    configurarTexto(saldo, 52.f, hudY + 5.f, sf::Color(255, 225, 90));
+    janela.draw(saldo);
+
+    // 2. Vida do Núcleo
+    const int vidaAtual = partida.getNucleo().getVidaAtual();
+    const int vidaMax = partida.getNucleo().getVidaMaxima();
+
+    desenharBox(130.f, hudY, 125.f, hudAltura);
+    desenharImagem(janela, "nucleo.png", 150.f, centroIconeY);
+
+    sf::Color corVida = (vidaAtual <= vidaMax * 0.3f)
+                            ? sf::Color(255, 90, 90)   // Vermelho em perigo
+                            : sf::Color::White;
+
+    sf::Text vida(m_fonte, std::to_string(vidaAtual) + "/" + std::to_string(vidaMax), 22);
+    configurarTexto(vida, 172.f, hudY + 5.f, corVida);
+    janela.draw(vida);
 }

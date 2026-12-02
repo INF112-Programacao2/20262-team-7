@@ -9,6 +9,7 @@
 #include "ImagemNaoEncontradaException.h"
 
 class Tabuleiro; // da logica do jogo (src/Tabuleiro.h)
+class Partida;   // controla a partida 
 
 // Desenha as imagens do jogo sobre o mapa
 class Interface {
@@ -20,6 +21,10 @@ public:
 
     // Teste 3: desenha defensores, inimigos e projeteis do Tabuleiro
     void desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tabuleiro);
+
+    void desenharHUD(sf::RenderWindow& janela, Partida& partida);
+
+    static inline const std::string DIR_FONTES = "assets/fontes/"; 
 
 private:
     struct Personagem {
@@ -35,6 +40,8 @@ private:
 
     std::vector<Personagem> m_personagens;
     std::map<std::string, sf::Texture> m_texturas;
+
+    sf::Font m_fonte;
 };
 
 #endif
