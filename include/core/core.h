@@ -8,6 +8,7 @@
 #include "interface.h"
 
 class Partida; // controla a partida (tabuleiro, economia, ondas...)
+enum class Estado { Menu, Jogando, Pausado, Vitoria, Derrota };
 
 class Aplicacao {
 public:
@@ -21,7 +22,10 @@ private:
     void processarEventos(); // trata as entradas
     void atualizar(float dt); // atualiza o estado do jogo com base no tempo
     void desenhar(); // renderiza os elementos gráficos na tela
-    void alternarPartida(); // inicia, pausa ou retoma a partida
+    void mudarEstado(Estado novo);   // troca de tela e avisa a Partida
+    void tratarTecla(sf::Keyboard::Key tecla);
+
+    Estado m_estado = Estado::Menu;  // o jogo sempre começa no menu
     
     sf::RenderWindow m_janela;
     sf::Clock m_relogio;
