@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include "mapa.h"
+#include "ImagemNaoEncontradaException.h"
 
 // Desenha personagens parados em posicoes fixas do mapa (so para visualizar as imagens)
 class Interface {
@@ -19,7 +20,8 @@ private:
         int linha, coluna;  // celula do mapa onde fica
     };
 
-    const sf::Texture* textura(const std::string& arquivo);
+    // Carrega a textura na primeira vez; lanca ImagemNaoEncontradaException se falhar
+    const sf::Texture& textura(const std::string& arquivo);
 
     std::vector<Personagem> m_personagens;
     std::map<std::string, sf::Texture> m_texturas;

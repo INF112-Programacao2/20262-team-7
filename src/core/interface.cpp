@@ -1,4 +1,6 @@
 #include "core/interface.h"
+#include <algorithm>
+#include <iostream>
 
 Interface::Interface() {
     // Defensores (linha 7)
@@ -15,35 +17,34 @@ Interface::Interface() {
     // Nucleo (ultima linha jogavel, antes do lago)
     m_personagens.push_back({"nucleo.png", 10, 9});
 
-    // Carrega as imagens uma unica vez
+    // Carrega as imagens uma unica vez (se alguma faltar, lanca excecao aqui)
     for (const Personagem& p : m_personagens) {
         textura(p.imagem);
     }
 }
 
-const sf::Texture* Interface::textura(const std::string& arquivo) {
+const sf::Texture& Interface::textura(const std::string& arquivo) {
     auto it = m_texturas.find(arquivo);
-    if (it != m_texturas.end()) return &it->second;
+    if (it != m_texturas.end()) return it->second;
 
+    const std::string caminho = "assets/imagens/" + arquivo;
     sf::Texture tex;
-    if (!tex.loadFromFile("assets/imagens/" + arquivo)) {
-        std::cerr << "[ERRO] Falha em carregar assets/imagens/" << arquivo << std::endl;
-        return nullptr;
+    if (!tex.loadFromFile(caminho)) {
+        throw ImagemNaoEncontradaException(caminho);
     }
     tex.setSmooth(false); // pixel art
     std::cout << "[OK] " << arquivo << " carregada com sucesso!" << std::endl;
-    return &(m_texturas[arquivo] = std::move(tex));
+    return m_texturas.emplace(arquivo, std::move(tex)).first->second;
 }
 
 void Interface::desenhar(sf::RenderWindow& janela) {
     for (const Personagem& p : m_personagens) {
-        const sf::Texture* tex = textura(p.imagem);
-        if (!tex) continue;
+        const sf::Texture& tex = textura(p.imagem);
 
-        sf::Sprite sprite(*tex);
+        sf::Sprite sprite(tex);
 
         // Ajusta a imagem (32x32 ou 96x96) para caber em um tile de 40x40
-        sf::Vector2u t = tex->getSize();
+        sf::Vector2u t = tex.getSize();
         float escala = Mapa::TAMANHO_TILE / static_cast<float>(std::max(t.x, t.y));
         sprite.setScale({escala, escala});
 
