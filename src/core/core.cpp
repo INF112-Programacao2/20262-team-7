@@ -86,7 +86,7 @@ void Aplicacao::desenhar() {
     if (m_partida) {
         m_interface.desenharTabuleiro(m_janela, m_partida->getTabuleiro());
         m_interface.desenharHUD(m_janela, *m_partida);
-        m_interface.desenharCardsHUD(m_janela, m_partida->getFase().getDefensoresDisponiveis(), m_selecionado);
+        m_interface.desenharCardsHUD(m_janela, m_partida->getFase().getDefensoresDisponiveis(), m_selecionado, m_partida->getEconomia().getSaldo());
     }
 
     m_janela.display();

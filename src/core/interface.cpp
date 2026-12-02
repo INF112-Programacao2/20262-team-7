@@ -1,7 +1,9 @@
 #include "core/interface.h"
 #include <algorithm>
+#include <exception>
 #include <iostream>
 #include "Tabuleiro.h"
+#include "FabricaDeEntidades.h"
 #include "Defensor.h"
 #include "Inimigo.h"
 #include "Projetil.h"
@@ -176,9 +178,7 @@ sf::FloatRect Interface::areaCard(int indice) const {
     return sf::FloatRect({x, topoY}, {largura, altura});
 }
 
-void Interface::desenharCardsHUD(sf::RenderWindow& janela,
-                                 const std::vector<std::string>& disponiveis,
-                                 const std::string& selecionado) {
+void Interface::desenharCardsHUD(sf::RenderWindow& janela, const std::vector<std::string>& disponiveis, const std::string& selecionado, int saldo) {
     auto imagemDoDefensor = [](const std::string& id) -> std::string {
         if (id == "estudante")  return "aluno.png";
         if (id == "professor")  return "Professor.png";
@@ -215,7 +215,44 @@ void Interface::desenharCardsHUD(sf::RenderWindow& janela,
         if (!arquivo.empty()) {
             desenharImagem(janela, arquivo, rect.position.x + 38.f, rect.position.y + 25.f);
         }
+
+                // Custo do defensor
+        const int custo = custoDoDefensor(id);
+        if (custo >= 0) {
+            const bool semSaldo = custo > saldo;
+
+            // Escurece o card se o jogador não tem fichas suficientes (opcional)
+            if (semSaldo) {
+                sf::RectangleShape escuro(rect.size);
+                escuro.setPosition(rect.position);
+                escuro.setFillColor(sf::Color(0, 0, 0, 140));
+                janela.draw(escuro);
+            }
+
+            sf::Text txtCusto(m_fonte, std::to_string(custo), 14);
+            txtCusto.setFillColor(semSaldo ? sf::Color(255, 90, 90) : sf::Color(255, 225, 90));
+            txtCusto.setOutlineColor(sf::Color::Black);
+            txtCusto.setOutlineThickness(1.5f);
+            txtCusto.setPosition({rect.position.x + 4.f, rect.position.y + 22.f});
+            janela.draw(txtCusto);
+        }
     }
+}
+
+int Interface::custoDoDefensor(const std::string& id) {
+    auto it = m_custos.find(id);
+    if (it != m_custos.end()) return it->second;
+
+    int custo = -1;
+    try {
+        Defensor* d = FabricaDeEntidades::criar_defensor(id); // so para ler o custo
+        custo = d->get_custo();
+        delete d;
+    } catch (const std::exception&) {
+        // id desconhecido: o card fica sem custo
+    }
+    m_custos[id] = custo;
+    return custo;
 }
 
 bool Interface::selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string>& disponiveis, std::string& selecionado) const {
