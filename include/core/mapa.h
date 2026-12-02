@@ -3,6 +3,8 @@
 
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include <string>
+#include "ImagemNaoEncontradaException.h"
 
 class Mapa {
 public:
@@ -30,7 +32,6 @@ private:
 
     sf::Texture m_texturaFundo;
     sf::Sprite m_spriteFundo;
-    bool m_imagemCarregada;
 };
 
 #endif
