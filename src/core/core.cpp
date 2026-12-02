@@ -3,6 +3,7 @@
 #include "Tabuleiro.h"
 #include "Defensor.h"
 #include "FabricaDeEntidades.h"
+#include "ControlarPartida/Economia.h"
 
 #include <cmath>
 
@@ -110,13 +111,30 @@ void Aplicacao::tratarClique(sf::Vector2f pos) {
 
     Tabuleiro& tabuleiro = m_partida->getTabuleiro();
     if (!tabuleiro.posicao_valida(linha, coluna)) return;
+    if (tabuleiro.get_defensor(linha, coluna)) {
+        std::cout << "[aviso] celula ocupada\n";
+        return;
+    }
 
+    Economia& economia = m_partida->getEconomia();
     Defensor* novo = nullptr;
+    bool posicionado = false; // true = o Tabuleiro passou a ser o dono do defensor
     try {
         novo = FabricaDeEntidades::criar_defensor(m_selecionado);
+        const int custo = novo->get_custo();
+
+        if (economia.getSaldo() < custo) {
+            delete novo;
+            std::cout << "[aviso] saldo insuficiente (" << economia.getSaldo()
+                      << " < " << custo << ")\n";
+            return;
+        }
+
         tabuleiro.validar_e_posicionar(novo, linha, coluna);
+        posicionado = true;
+        economia.removerSaldo(custo);
     } catch (const std::exception& e) {
-        delete novo;
+        if (novo && !posicionado) delete novo;
         std::cout << "[aviso] " << e.what() << "\n";
     }
 }
