@@ -5,10 +5,13 @@
 #include <algorithm>
 #include <iostream>
 #include "mapa.h"
+#include "interface.h"
 
 class Aplicacao {
 public:
-    Aplicacao();
+    // mostrarPersonagens = false -> so o mapa (teste 1)
+    // mostrarPersonagens = true  -> mapa + personagens parados (teste 2)
+    explicit Aplicacao(bool mostrarPersonagens = false);
     void rodar(); // executa o loop principal do jogo
 
 private:
@@ -19,6 +22,8 @@ private:
     sf::RenderWindow m_janela;
     sf::Clock m_relogio;
     Mapa m_mapa; // Instância do mapa do jogo
+    Interface m_interface; // Personagens parados desenhados sobre o mapa
+    bool m_mostrarPersonagens;
 };
 
 #endif
