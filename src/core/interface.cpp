@@ -332,3 +332,48 @@ void Interface::desenharMenu(sf::RenderWindow& janela, sf::Vector2f mouse) {
     desenharBotao(janela, areaBotaoJogar(), "Jogar", areaBotaoJogar().contains(mouse));
     desenharBotao(janela, areaBotaoSair(),  "Sair",  areaBotaoSair().contains(mouse));
 }
+
+sf::FloatRect Interface::areaBotaoContinuar() const {
+    return sf::FloatRect({280.f, 250.f}, {240.f, 56.f});
+}
+
+sf::FloatRect Interface::areaBotaoReiniciar() const {
+    return sf::FloatRect({280.f, 320.f}, {240.f, 56.f});
+}
+
+sf::FloatRect Interface::areaBotaoMenuPrincipal() const {
+    return sf::FloatRect({280.f, 390.f}, {240.f, 56.f});
+}
+
+bool Interface::cliqueContinuar(sf::Vector2f pos) const {
+    return areaBotaoContinuar().contains(pos);
+}
+
+bool Interface::cliqueReiniciar(sf::Vector2f pos) const {
+    return areaBotaoReiniciar().contains(pos);
+}
+
+bool Interface::cliqueMenuPrincipal(sf::Vector2f pos) const {
+    return areaBotaoMenuPrincipal().contains(pos);
+}
+
+void Interface::desenharPause(sf::RenderWindow& janela, sf::Vector2f mouse) {
+    // Camada escura por cima do jogo congelado
+    sf::RectangleShape escuro({800.f, 600.f});
+    escuro.setFillColor(sf::Color(0, 0, 0, 160));
+    janela.draw(escuro);
+
+    // Título
+    sf::Text titulo(m_fonte, "Pausado", 52);
+    titulo.setFillColor(sf::Color(255, 225, 90));
+    titulo.setOutlineColor(sf::Color::Black);
+    titulo.setOutlineThickness(3.f);
+    sf::FloatRect bt = titulo.getLocalBounds();
+    titulo.setOrigin({bt.position.x + bt.size.x / 2.f, bt.position.y + bt.size.y / 2.f});
+    titulo.setPosition({400.f, 180.f});
+    janela.draw(titulo);
+
+    desenharBotao(janela, areaBotaoContinuar(),     "Continuar",      areaBotaoContinuar().contains(mouse));
+    desenharBotao(janela, areaBotaoReiniciar(),     "Reiniciar",      areaBotaoReiniciar().contains(mouse));
+    desenharBotao(janela, areaBotaoMenuPrincipal(), "Menu principal", areaBotaoMenuPrincipal().contains(mouse));
+}

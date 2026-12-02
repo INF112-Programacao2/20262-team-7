@@ -46,12 +46,13 @@ void Aplicacao::processarEventos()
         {
             tratarTecla(tecla->code);
         }
-        else if (const auto *clique = evento->getIf<sf::Event::MouseButtonPressed>())
-        {
-            if (clique->button == sf::Mouse::Button::Left)
-            {
+                else if (const auto* clique = evento->getIf<sf::Event::MouseButtonPressed>()) {
+            if (clique->button == sf::Mouse::Button::Left) {
                 // mapPixelToCoords corrige a escala
                 tratarClique(m_janela.mapPixelToCoords(clique->position));
+            } else if (clique->button == sf::Mouse::Button::Right &&
+                       m_estado == Estado::Jogando) {
+                m_selecionado.clear(); // solta o card selecionado
             }
         }
     }
@@ -66,17 +67,23 @@ void Aplicacao::tratarTecla(sf::Keyboard::Key tecla)
     if (tecla == sf::Keyboard::Key::Enter) mudarEstado(Estado::Jogando); break;
 
     case Estado::Jogando:
-        if (tecla == sf::Keyboard::Key::Space)
-            mudarEstado(Estado::Pausado);
-        else
-            selecionarPorTecla(tecla);
+        if (tecla ==
+            sf::Keyboard::Key::Escape ||
+                tecla == sf::Keyboard::Key::P ||
+                tecla == sf::Keyboard::Key::Space) {
+                mudarEstado(Estado::Pausado);
+        } else {
+                selecionarPorTecla(tecla);
+        }
         break;
 
-    case Estado::Pausado:
-        if (tecla == sf::Keyboard::Key::Space)
-            mudarEstado(Estado::Jogando);
+     case Estado::Pausado:
+        if (tecla == sf::Keyboard::Key::Escape ||
+                tecla == sf::Keyboard::Key::P ||
+                tecla == sf::Keyboard::Key::Space) {
+                mudarEstado(Estado::Jogando);
+        }
         break;
-
     case Estado::Vitoria:
     case Estado::Derrota:
         break; // etapa 4
@@ -88,9 +95,9 @@ void Aplicacao::mudarEstado(Estado novo)
     if (!m_partida)
         return;
 
-    if (m_estado == Estado::Menu && novo == Estado::Jogando)
-    {
-        m_partida->iniciarPartida(); // primeira vez: começa a partida
+    if (m_estado == Estado::Menu && novo == Estado::Jogando) {
+        m_partida->iniciarPartida();
+        m_partida->retomarPartida();   // garante que sai do pause se veio de "Menu principal"
     }
     else if (m_estado == Estado::Pausado && novo == Estado::Jogando)
     {
@@ -148,6 +155,11 @@ void Aplicacao::desenhar()
         m_interface.desenharMenu(m_janela, mouse);
     }
 
+    if (m_estado == Estado::Pausado) {
+        sf::Vector2f mouse = m_janela.mapPixelToCoords(sf::Mouse::getPosition(m_janela));
+        m_interface.desenharPause(m_janela, mouse);
+    }
+
     m_janela.display();
 }
 
@@ -157,6 +169,18 @@ void Aplicacao::tratarClique(sf::Vector2f pos) {
             mudarEstado(Estado::Jogando);
         } else if (m_interface.cliqueSair(pos)) {
             m_janela.close();
+        }
+        return;
+    }
+
+    if (m_estado == Estado::Pausado) {
+        if (m_interface.cliqueContinuar(pos)) {
+            mudarEstado(Estado::Jogando);
+        } else if (m_interface.cliqueReiniciar(pos)) {
+            // TODO etapa 5: criar uma Partida nova
+        } else if (m_interface.cliqueMenuPrincipal(pos)) {
+            m_selecionado.clear();
+            mudarEstado(Estado::Menu);
         }
         return;
     }
@@ -220,12 +244,6 @@ void Aplicacao::selecionarPorTecla(sf::Keyboard::Key tecla)
 {
     if (!m_partida)
         return;
-
-    if (tecla == sf::Keyboard::Key::Escape)
-    {
-        m_selecionado.clear();
-        return;
-    }
 
     int i = static_cast<int>(tecla) - static_cast<int>(sf::Keyboard::Key::Num1);
     const auto &disponiveis = m_partida->getFase().getDefensoresDisponiveis();

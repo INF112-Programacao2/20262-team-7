@@ -35,6 +35,11 @@ public:
     void desenharMenu(sf::RenderWindow& janela, sf::Vector2f mouse);
     bool cliqueJogar(sf::Vector2f pos) const;
     bool cliqueSair(sf::Vector2f pos) const;
+        // Tela de pause
+    void desenharPause(sf::RenderWindow& janela, sf::Vector2f mouse);
+    bool cliqueContinuar(sf::Vector2f pos) const;
+    bool cliqueReiniciar(sf::Vector2f pos) const;
+    bool cliqueMenuPrincipal(sf::Vector2f pos) const;
 
 private:
     struct Personagem {
@@ -60,6 +65,9 @@ private:
 
     sf::FloatRect areaBotaoJogar() const;
     sf::FloatRect areaBotaoSair() const;
+    sf::FloatRect areaBotaoContinuar() const;
+    sf::FloatRect areaBotaoReiniciar() const;
+    sf::FloatRect areaBotaoMenuPrincipal() const;
     void desenharBotao(sf::RenderWindow& janela, sf::FloatRect area,
                        const std::string& texto, bool destacado);
 };
