@@ -1,9 +1,13 @@
 #include "core/core.h"
 
 Aplicacao::Aplicacao(bool mostrarPersonagens)
-    : m_janela(sf::VideoMode({800, 600}), "Tower Defense"),
+    : m_janela(sf::VideoMode({1200, 900}), "Tower Defense",
+               sf::Style::Titlebar | sf::Style::Close),
       m_mostrarPersonagens(mostrarPersonagens) {
     m_janela.setFramerateLimit(60);
+
+    // O jogo continua 800x600 (dimensoes do mapa), mas SFML escala pra janela maior
+    m_janela.setView(sf::View(sf::FloatRect({0.f, 0.f}, {800.f, 600.f})));
 }
 
 void Aplicacao::rodar() {
