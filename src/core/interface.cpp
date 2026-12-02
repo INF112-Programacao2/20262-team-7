@@ -1,4 +1,34 @@
 #include "core/interface.h"
+#include <algorithm>
+#include <iostream>
+#include "Tabuleiro.h"
+#include "Defensor.h"
+#include "Inimigo.h"
+#include "Projetil.h"
+#include "ControlarPartida/Partida.h"
+#include "ControlarPartida/Economia.h"
+#include "ControlarPartida/Nucleo.h"
+
+namespace {
+    // get_nome() de cada personagem -> arquivo em assets/imagens/
+    const std::map<std::string, std::string> IMAGEM_DO_PERSONAGEM = {
+        {"Estudante de Informática", "aluno.png"},
+        {"Professor de Cálculo",     "Professor.png"},
+        {"Monitor da Turma",         "Monitor.png"},
+        {"Cozinheiro do RU",         "cozinheiro.png"},
+        {"Prova Surpresa",           "prova_surpresa.png"},
+        {"Prazo de Entrega",         "prazo_de_entrega.png"},
+        {"Reprovação",               "reprovacao.png"},
+    };
+
+    // Celula do Tabuleiro (linha, coluna) -> centro dela na janela, em pixels
+    float pixelX(double coluna) {
+        return (Mapa::COLUNA_INICIO_JOGO + static_cast<float>(coluna) + 0.5f) * Mapa::TAMANHO_TILE;
+    }
+    float pixelY(int linha) {
+        return (Mapa::LINHAS_HUD + linha + 0.5f) * Mapa::TAMANHO_TILE;
+    }
+}
 
 Interface::Interface() {
     // Defensores (linha 7)
@@ -15,43 +45,187 @@ Interface::Interface() {
     // Nucleo (ultima linha jogavel, antes do lago)
     m_personagens.push_back({"nucleo.png", 10, 9});
 
-    // Carrega as imagens uma unica vez
+    // Carrega as imagens uma unica vez (se alguma faltar, lanca excecao aqui)
     for (const Personagem& p : m_personagens) {
         textura(p.imagem);
+            textura("ficha.ru.png");
+
+        const std::string fonte = DIR_FONTES + "PixelifySans-Bold.ttf";
+        if (!m_fonte.openFromFile(fonte)) {
+            throw ImagemNaoEncontradaException(fonte); 
+        }
     }
 }
 
-const sf::Texture* Interface::textura(const std::string& arquivo) {
+const sf::Texture& Interface::textura(const std::string& arquivo) {
     auto it = m_texturas.find(arquivo);
-    if (it != m_texturas.end()) return &it->second;
+    if (it != m_texturas.end()) return it->second;
 
+    const std::string caminho = Mapa::DIR_IMAGENS + arquivo;
     sf::Texture tex;
-    if (!tex.loadFromFile("assets/imagens/" + arquivo)) {
-        std::cerr << "[ERRO] Falha em carregar assets/imagens/" << arquivo << std::endl;
-        return nullptr;
+    if (!tex.loadFromFile(caminho)) {
+        throw ImagemNaoEncontradaException(caminho);
     }
     tex.setSmooth(false); // pixel art
     std::cout << "[OK] " << arquivo << " carregada com sucesso!" << std::endl;
-    return &(m_texturas[arquivo] = std::move(tex));
+    return m_texturas.emplace(arquivo, std::move(tex)).first->second;
+}
+
+void Interface::desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y) {
+    const sf::Texture& tex = textura(arquivo);
+    sf::Sprite sprite(tex);
+
+    // Ajusta a imagem (32x32 ou 96x96) para caber em um tile de 40x40
+    sf::Vector2u t = tex.getSize();
+    float escala = Mapa::TAMANHO_TILE / static_cast<float>(std::max(t.x, t.y));
+    sprite.setScale({escala, escala});
+
+    // Centraliza no ponto
+    sprite.setOrigin({t.x / 2.0f, t.y / 2.0f});
+    sprite.setPosition({x, y});
+
+    janela.draw(sprite);
 }
 
 void Interface::desenhar(sf::RenderWindow& janela) {
     for (const Personagem& p : m_personagens) {
-        const sf::Texture* tex = textura(p.imagem);
-        if (!tex) continue;
-
-        sf::Sprite sprite(*tex);
-
-        // Ajusta a imagem (32x32 ou 96x96) para caber em um tile de 40x40
-        sf::Vector2u t = tex->getSize();
-        float escala = Mapa::TAMANHO_TILE / static_cast<float>(std::max(t.x, t.y));
-        sprite.setScale({escala, escala});
-
-        // Centraliza na celula
-        sprite.setOrigin({t.x / 2.0f, t.y / 2.0f});
-        sprite.setPosition({(p.coluna + 0.5f) * Mapa::TAMANHO_TILE,
-                            (p.linha  + 0.5f) * Mapa::TAMANHO_TILE});
-
-        janela.draw(sprite);
+        desenharImagem(janela, p.imagem, pixelX(p.coluna - Mapa::COLUNA_INICIO_JOGO + 0.0), pixelY(p.linha - Mapa::LINHAS_HUD));
     }
+}
+
+void Interface::desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tabuleiro) {
+    for (int l = 0; l < tabuleiro.get_linhas(); l++) {
+        // Defensores: um por celula
+        for (int c = 0; c < tabuleiro.get_colunas(); c++) {
+            Defensor* d = tabuleiro.get_defensor(l, c);
+            if (d) {
+                desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(d->get_nome()), pixelX(c), pixelY(l));
+            }
+        }
+
+        // Inimigos: a coluna e double (eles andam aos poucos)
+        for (Inimigo* i : tabuleiro.get_inimigos_na_linha(l)) {
+            desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(i->get_nome()), pixelX(i->get_coluna()), pixelY(l));
+        }
+    }
+
+    // Projeteis: bolinha amarela
+    sf::CircleShape bola(5.0f);
+    bola.setOrigin({5.0f, 5.0f});
+    bola.setFillColor(sf::Color(255, 220, 0));
+    for (Projetil* p : tabuleiro.get_projeteis()) {
+        if (!p->esta_ativo()) continue;
+        bola.setPosition({pixelX(p->get_coluna()), pixelY(p->get_linha())});
+        janela.draw(bola);
+    }
+}
+
+void Interface::desenharHUD(sf::RenderWindow& janela, Partida& partida) {
+    auto desenharBox = [&](float x, float y, float largura, float altura) {
+        sf::RectangleShape fundo({largura, altura});
+        fundo.setPosition({x, y});
+        fundo.setFillColor(sf::Color(0, 0, 0, 160));
+        fundo.setOutlineColor(sf::Color(255, 255, 255, 60));
+        fundo.setOutlineThickness(1.f);
+        janela.draw(fundo);
+    };
+
+    auto configurarTexto = [&](sf::Text& texto, float x, float y, sf::Color cor = sf::Color::White) {
+        texto.setFillColor(cor);
+        texto.setOutlineColor(sf::Color::Black);
+        texto.setOutlineThickness(2.f);
+        texto.setPosition({x, y});
+    };
+
+    const float hudY = 12.f;
+    const float hudAltura = 38.f;
+    const float centroIconeY = hudY + hudAltura / 2.f;
+
+    // 1. Saldo (Fichas do RU)
+    desenharBox(10.f, hudY, 110.f, hudAltura);
+    desenharImagem(janela, "ficha.ru.png", 30.f, centroIconeY);
+
+    sf::Text saldo(m_fonte, std::to_string(partida.getEconomia().getSaldo()), 22);
+    configurarTexto(saldo, 52.f, hudY + 5.f, sf::Color(255, 225, 90));
+    janela.draw(saldo);
+
+    // 2. Vida do Núcleo
+    const int vidaAtual = partida.getNucleo().getVidaAtual();
+    const int vidaMax = partida.getNucleo().getVidaMaxima();
+
+    desenharBox(130.f, hudY, 125.f, hudAltura);
+    desenharImagem(janela, "nucleo.png", 150.f, centroIconeY);
+
+    sf::Color corVida = (vidaAtual <= vidaMax * 0.3f)
+                            ? sf::Color(255, 90, 90)   // Vermelho em perigo
+                            : sf::Color::White;
+
+    sf::Text vida(m_fonte, std::to_string(vidaAtual) + "/" + std::to_string(vidaMax), 22);
+    configurarTexto(vida, 172.f, hudY + 5.f, corVida);
+    janela.draw(vida);
+}
+
+sf::FloatRect Interface::areaCard(int indice) const {
+    const float inicioX = 280.f; // Depois da caixa 10/10, sem sobrepor
+    const float topoY   = 14.f;
+    const float largura = 64.f;
+    const float altura  = 42.f;
+    const float espaco  = 8.f;
+
+    float x = inicioX + indice * (largura + espaco);
+    return sf::FloatRect({x, topoY}, {largura, altura});
+}
+
+void Interface::desenharCardsHUD(sf::RenderWindow& janela,
+                                 const std::vector<std::string>& disponiveis,
+                                 const std::string& selecionado) {
+    auto imagemDoDefensor = [](const std::string& id) -> std::string {
+        if (id == "estudante")  return "aluno.png";
+        if (id == "professor")  return "Professor.png";
+        if (id == "monitor")    return "Monitor.png";
+        if (id == "cozinheiro") return "cozinheiro.png";
+        return "";
+    };
+
+    int total = std::min(4, static_cast<int>(disponiveis.size()));
+    for (int i = 0; i < total; ++i) {
+        const std::string& id = disponiveis[i];
+        sf::FloatRect rect = areaCard(i);
+
+        sf::RectangleShape card(rect.size);
+        card.setPosition(rect.position);
+        card.setFillColor(sf::Color(0, 0, 0, 165));
+
+        if (id == selecionado) {
+            card.setOutlineColor(sf::Color(255, 220, 60));
+            card.setOutlineThickness(2.f);
+        } else {
+            card.setOutlineColor(sf::Color(255, 255, 255, 70));
+            card.setOutlineThickness(1.f);
+        }
+        janela.draw(card);
+
+        sf::Text tecla(m_fonte, "[" + std::to_string(i + 1) + "]", 12);
+        tecla.setFillColor(sf::Color(220, 220, 220));
+        tecla.setPosition({rect.position.x + 4.f, rect.position.y + 2.f});
+        janela.draw(tecla);
+
+        // Sprite deslocado para nao bater no numero nem sair por cima
+        std::string arquivo = imagemDoDefensor(id);
+        if (!arquivo.empty()) {
+            desenharImagem(janela, arquivo, rect.position.x + 38.f, rect.position.y + 25.f);
+        }
+    }
+}
+
+bool Interface::selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string>& disponiveis, std::string& selecionado) const {
+    int total = std::min(4, static_cast<int>(disponiveis.size()));
+    for (int i = 0; i < total; ++i) {
+        if (areaCard(i).contains(pos)) {
+            selecionado = disponiveis[i];
+            std::cout << "[HUD] selecionado: " << selecionado << "\n";
+            return true;
+        }
+    }
+    return false;
 }

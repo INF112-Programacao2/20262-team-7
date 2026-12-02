@@ -1,5 +1,5 @@
 CXX      = g++
-CXXFLAGS = -std=c++17 -Iinclude -Wall -Wextra
+CXXFLAGS = -std=c++17 -Iinclude -Isrc -Wall -Wextra
 LDFLAGS  = -lsfml-graphics -lsfml-window -lsfml-system
 
 # --- O que entra no build da interface ---
@@ -7,9 +7,9 @@ LDFLAGS  = -lsfml-graphics -lsfml-window -lsfml-system
 #                   make TESTE=2   (mapa + personagens parados)
 TESTE     ?= 2
 TESTE_SRC = testes/interface/teste$(TESTE)_interface.cpp
-SRC_FILES = $(shell find src/core -type f -name '*.cpp')
+SRC_FILES = $(shell find src -type f -name '*.cpp')
 FONTES    = $(TESTE_SRC) $(SRC_FILES)
-HEADERS   = $(shell find include -type f -name '*.h')
+HEADERS   = $(shell find include src -type f -name '*.h')
 
 # Objetos ficam em build/interface (nao poluem src/)
 BUILD   = build/interface
