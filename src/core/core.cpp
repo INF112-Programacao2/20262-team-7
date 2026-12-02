@@ -1,7 +1,8 @@
 #include "core/core.h"
 
-Aplicacao::Aplicacao()
-    : m_janela(sf::VideoMode({800, 600}), "Tower Defense") {
+Aplicacao::Aplicacao(bool mostrarPersonagens)
+    : m_janela(sf::VideoMode({800, 600}), "Tower Defense"),
+      m_mostrarPersonagens(mostrarPersonagens) {
     m_janela.setFramerateLimit(60);
 }
 
@@ -34,5 +35,11 @@ void Aplicacao::desenhar() {
 
     // Desenha o mapa na tela
     m_mapa.desenhar(m_janela); // Desenha a grelha na tela
+
+    // Desenha os personagens parados por cima do mapa (teste 2)
+    if (m_mostrarPersonagens) {
+        m_interface.desenhar(m_janela);
+    }
+
     m_janela.display();
 }

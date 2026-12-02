@@ -6,12 +6,6 @@
 
 class Mapa {
 public:
-    Mapa();
-    void desenhar(sf::RenderWindow& janela);
-    void desenharMalhaDebug(sf::RenderWindow& janela);
-    int getTipoCelula(int linha, int coluna) const;
-
-private:
     // Dimensoes do mapa
     static constexpr int COLUNAS = 20;
     static constexpr int LINHAS = 15;
@@ -24,6 +18,13 @@ private:
 
     static constexpr float TAMANHO_TILE = 40.0f;
     static constexpr float MARGEM = 1.0f;
+    
+    Mapa();
+    void desenhar(sf::RenderWindow& janela);
+    void desenharMalhaDebug(sf::RenderWindow& janela);
+    int getTipoCelula(int linha, int coluna) const;
+
+private:
 
     int m_grid[LINHAS][COLUNAS];
 
