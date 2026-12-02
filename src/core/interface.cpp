@@ -48,12 +48,13 @@ Interface::Interface() {
     // Carrega as imagens uma unica vez (se alguma faltar, lanca excecao aqui)
     for (const Personagem& p : m_personagens) {
         textura(p.imagem);
-            textura("ficha.ru.png");
+    }
+    
+    textura("ficha.ru.png");
 
-        const std::string fonte = DIR_FONTES + "PixelifySans-Bold.ttf";
-        if (!m_fonte.openFromFile(fonte)) {
-            throw ImagemNaoEncontradaException(fonte); 
-        }
+    const std::string fonte = DIR_FONTES + "PixelifySans-Bold.ttf";
+    if (!m_fonte.openFromFile(fonte)) {
+        throw ImagemNaoEncontradaException(fonte); 
     }
 }
 
