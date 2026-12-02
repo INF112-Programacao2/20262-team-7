@@ -7,7 +7,7 @@
 #include "mapa.h"
 #include "interface.h"
 
-class Tabuleiro; // da logica do jogo
+class Partida; // controla a partida (tabuleiro, economia, ondas...)
 
 class Aplicacao {
 public:
@@ -15,7 +15,7 @@ public:
     // mostrarPersonagens = true  -> mapa + personagens parados (teste 2)
     explicit Aplicacao(bool mostrarPersonagens = false);
     void rodar(); // executa o loop principal do jogo
-    void setTabuleiro(const Tabuleiro* tabuleiro) { m_tabuleiro = tabuleiro; }
+    void setPartida(Partida* partida) { m_partida = partida; }
 
 private:
     void processarEventos(); // trata as entradas
@@ -27,7 +27,13 @@ private:
     Mapa m_mapa; // Instância do mapa do jogo
     Interface m_interface; // Personagens parados desenhados sobre o mapa
     bool m_mostrarPersonagens;
-    const Tabuleiro* m_tabuleiro = nullptr;
+
+    // --- Partida ---
+    Partida* m_partida = nullptr;
+
+    // Mesmo valor do passo da Partida (1 ciclo = 0,1 s)
+    static constexpr float PASSO_DE_TEMPO = 0.1f;
+    float m_acumulador = 0.0f;
 };
 
 #endif

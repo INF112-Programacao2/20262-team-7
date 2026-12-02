@@ -1,4 +1,6 @@
 #include "core/core.h"
+#include "ControlarPartida/Partida.h"
+#include "Tabuleiro.h"
 
 Aplicacao::Aplicacao(bool mostrarPersonagens)
     : m_janela(sf::VideoMode({1200, 900}), "Tower Defense",
@@ -30,7 +32,13 @@ void Aplicacao::processarEventos() {
 }
 
 void Aplicacao::atualizar(float dt) {
-    //std::cout << "dt: " << dt << " s" << std::endl;
+    if (!m_partida) return;
+
+    m_acumulador += dt;
+    while (m_acumulador >= PASSO_DE_TEMPO) {
+        m_partida->executarCiclo();
+        m_acumulador -= PASSO_DE_TEMPO;
+    }
 }
 
 void Aplicacao::desenhar() {
@@ -45,8 +53,8 @@ void Aplicacao::desenhar() {
         m_interface.desenhar(m_janela);
     }
 
-    if (m_tabuleiro) {
-        m_interface.desenharTabuleiro(m_janela, *m_tabuleiro);
+    if (m_partida) {
+        m_interface.desenharTabuleiro(m_janela, m_partida->getTabuleiro());
     }
 
     m_janela.display();
