@@ -37,6 +37,9 @@ private:
     float m_acumulador = 0.0f;
     
     void tratarClique(sf::Vector2f pos);   // pos em coordenadas do mapa (800x600)
+
+    void selecionarPorTecla(sf::Keyboard::Key tecla);
+    std::string m_selecionado;   // "estudante", "professor"... (vazio = nenhum)
 };
 
 #endif

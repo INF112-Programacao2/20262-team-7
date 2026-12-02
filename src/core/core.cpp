@@ -1,6 +1,9 @@
 #include "core/core.h"
 #include "ControlarPartida/Partida.h"
 #include "Tabuleiro.h"
+#include "Defensor.h"
+#include "FabricaDeEntidades.h"
+
 #include <cmath>
 
 Aplicacao::Aplicacao(bool mostrarPersonagens)
@@ -35,7 +38,9 @@ void Aplicacao::processarEventos() {
         else if (const auto* tecla = evento->getIf<sf::Event::KeyPressed>()) {
             if (tecla->code == sf::Keyboard::Key::Space && m_partida) {
                 alternarPartida();
-            }
+            } else if (m_partida) {
+                selecionarPorTecla(tecla->code);
+            } 
         }   else if (const auto* clique = evento->getIf<sf::Event::MouseButtonPressed>()) {
             if (clique->button == sf::Mouse::Button::Left) {
                 // mapPixelToCoords corrige a escala
@@ -79,15 +84,57 @@ void Aplicacao::desenhar() {
 
     if (m_partida) {
         m_interface.desenharTabuleiro(m_janela, m_partida->getTabuleiro());
-        m_interface.desenharHUD(m_janela, *m_partida);  
+        m_interface.desenharHUD(m_janela, *m_partida);
+        m_interface.desenharCardsHUD(m_janela, m_partida->getFase().getDefensoresDisponiveis(), m_selecionado);
     }
 
     m_janela.display();
 }
 
 void Aplicacao::tratarClique(sf::Vector2f pos) {
+    if (!m_partida) return;
+
+    const auto& disponiveis = m_partida->getFase().getDefensoresDisponiveis();
+
+    if (m_interface.selecionarCardHUD(pos, disponiveis, m_selecionado)) {
+        return;
+    }
+
     int linha  = static_cast<int>(std::floor(pos.y / Mapa::TAMANHO_TILE)) - Mapa::LINHAS_HUD;
     int coluna = static_cast<int>(std::floor(pos.x / Mapa::TAMANHO_TILE)) - Mapa::COLUNA_INICIO_JOGO;
-    std::cout << "[clique] (" << pos.x << ", " << pos.y << ") -> celula ("
-              << linha << ", " << coluna << ")\n";
+
+    std::cout << "[clique] pos=(" << pos.x << ", " << pos.y << ") -> ("
+              << linha << ", " << coluna << ") sel='" << m_selecionado << "'\n";
+
+    if (m_selecionado.empty()) return;
+
+    Tabuleiro& tabuleiro = m_partida->getTabuleiro();
+    if (!tabuleiro.posicao_valida(linha, coluna)) return;
+
+    Defensor* novo = nullptr;
+    try {
+        novo = FabricaDeEntidades::criar_defensor(m_selecionado);
+        tabuleiro.validar_e_posicionar(novo, linha, coluna);
+    } catch (const std::exception& e) {
+        delete novo;
+        std::cout << "[aviso] " << e.what() << "\n";
+    }
+}
+
+void Aplicacao::selecionarPorTecla(sf::Keyboard::Key tecla) {
+    if (!m_partida) return;
+
+    if (tecla == sf::Keyboard::Key::Escape) {
+        m_selecionado.clear();
+        return;
+    }
+
+    int i = static_cast<int>(tecla) - static_cast<int>(sf::Keyboard::Key::Num1);
+    const auto& disponiveis = m_partida->getFase().getDefensoresDisponiveis();
+
+    int total_slots = std::min(4, static_cast<int>(disponiveis.size()));
+    if (i >= 0 && i < total_slots) {
+        m_selecionado = disponiveis[i];
+        std::cout << "[selecionado] " << m_selecionado << "\n";
+    }
 }

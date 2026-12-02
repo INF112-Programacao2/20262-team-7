@@ -164,3 +164,68 @@ void Interface::desenharHUD(sf::RenderWindow& janela, Partida& partida) {
     configurarTexto(vida, 172.f, hudY + 5.f, corVida);
     janela.draw(vida);
 }
+
+sf::FloatRect Interface::areaCard(int indice) const {
+    const float inicioX = 280.f; // Depois da caixa 10/10, sem sobrepor
+    const float topoY   = 14.f;
+    const float largura = 64.f;
+    const float altura  = 42.f;
+    const float espaco  = 8.f;
+
+    float x = inicioX + indice * (largura + espaco);
+    return sf::FloatRect({x, topoY}, {largura, altura});
+}
+
+void Interface::desenharCardsHUD(sf::RenderWindow& janela,
+                                 const std::vector<std::string>& disponiveis,
+                                 const std::string& selecionado) {
+    auto imagemDoDefensor = [](const std::string& id) -> std::string {
+        if (id == "estudante")  return "aluno.png";
+        if (id == "professor")  return "Professor.png";
+        if (id == "monitor")    return "Monitor.png";
+        if (id == "cozinheiro") return "cozinheiro.png";
+        return "";
+    };
+
+    int total = std::min(4, static_cast<int>(disponiveis.size()));
+    for (int i = 0; i < total; ++i) {
+        const std::string& id = disponiveis[i];
+        sf::FloatRect rect = areaCard(i);
+
+        sf::RectangleShape card(rect.size);
+        card.setPosition(rect.position);
+        card.setFillColor(sf::Color(0, 0, 0, 165));
+
+        if (id == selecionado) {
+            card.setOutlineColor(sf::Color(255, 220, 60));
+            card.setOutlineThickness(2.f);
+        } else {
+            card.setOutlineColor(sf::Color(255, 255, 255, 70));
+            card.setOutlineThickness(1.f);
+        }
+        janela.draw(card);
+
+        sf::Text tecla(m_fonte, "[" + std::to_string(i + 1) + "]", 12);
+        tecla.setFillColor(sf::Color(220, 220, 220));
+        tecla.setPosition({rect.position.x + 4.f, rect.position.y + 2.f});
+        janela.draw(tecla);
+
+        // Sprite deslocado para nao bater no numero nem sair por cima
+        std::string arquivo = imagemDoDefensor(id);
+        if (!arquivo.empty()) {
+            desenharImagem(janela, arquivo, rect.position.x + 38.f, rect.position.y + 25.f);
+        }
+    }
+}
+
+bool Interface::selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string>& disponiveis, std::string& selecionado) const {
+    int total = std::min(4, static_cast<int>(disponiveis.size()));
+    for (int i = 0; i < total; ++i) {
+        if (areaCard(i).contains(pos)) {
+            selecionado = disponiveis[i];
+            std::cout << "[HUD] selecionado: " << selecionado << "\n";
+            return true;
+        }
+    }
+    return false;
+}

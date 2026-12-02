@@ -26,6 +26,11 @@ public:
 
     static inline const std::string DIR_FONTES = "assets/fontes/"; 
 
+    void desenharCardsHUD(sf::RenderWindow& janela, const std::vector<std::string>& disponiveis, const std::string& selecionado);
+
+    // Retorna true se clicou em algum card e atualiza 'selecionado'
+    bool selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string>& disponiveis, std::string& selecionado) const;
+
 private:
     struct Personagem {
         std::string imagem; // arquivo em assets/imagens/
@@ -42,6 +47,8 @@ private:
     std::map<std::string, sf::Texture> m_texturas;
 
     sf::Font m_fonte;
+
+    sf::FloatRect areaCard(int indice) const;
 };
 
 #endif
