@@ -25,6 +25,8 @@ public:
     static constexpr float TAMANHO_TILE = 40.0f;
     static constexpr float MARGEM = 1.0f;
     
+    static inline const std::string DIR_IMAGENS = "assets/imagens/"; 
+
     Mapa();
     void desenhar(sf::RenderWindow& janela);
     void desenharMalhaDebug(sf::RenderWindow& janela);

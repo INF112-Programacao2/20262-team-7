@@ -1,7 +1,7 @@
 #include "core/mapa.h"
 
 Mapa::Mapa() : m_spriteFundo(m_texturaFundo) {
-    const std::string caminho = "assets/imagens/mapa.png";
+    const std::string caminho = DIR_IMAGENS + "mapa.png";
 
     if (!m_texturaFundo.loadFromFile(caminho)) {
         throw ImagemNaoEncontradaException(caminho);
@@ -28,7 +28,7 @@ Mapa::Mapa() : m_spriteFundo(m_texturaFundo) {
 void Mapa::desenhar(sf::RenderWindow& janela) {
     // Desenha a imagem do mapa
     janela.draw(m_spriteFundo);
-    
+
     // Desenha a grelha de debug sobre o mapa
     //desenharMalhaDebug(janela);
 }

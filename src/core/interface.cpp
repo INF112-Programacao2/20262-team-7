@@ -52,7 +52,7 @@ const sf::Texture& Interface::textura(const std::string& arquivo) {
     auto it = m_texturas.find(arquivo);
     if (it != m_texturas.end()) return it->second;
 
-    const std::string caminho = "assets/imagens/" + arquivo;
+    const std::string caminho = Mapa::DIR_IMAGENS + arquivo;
     sf::Texture tex;
     if (!tex.loadFromFile(caminho)) {
         throw ImagemNaoEncontradaException(caminho);
