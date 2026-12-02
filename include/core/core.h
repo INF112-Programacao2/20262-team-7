@@ -21,6 +21,7 @@ private:
     void processarEventos(); // trata as entradas
     void atualizar(float dt); // atualiza o estado do jogo com base no tempo
     void desenhar(); // renderiza os elementos gráficos na tela
+    void alternarPartida(); // inicia, pausa ou retoma a partida
     
     sf::RenderWindow m_janela;
     sf::Clock m_relogio;

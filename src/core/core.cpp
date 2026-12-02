@@ -8,6 +8,9 @@ Aplicacao::Aplicacao(bool mostrarPersonagens)
       m_mostrarPersonagens(mostrarPersonagens) {
     m_janela.setFramerateLimit(60);
 
+    // Segurar tecla nao repete o evento
+    m_janela.setKeyRepeatEnabled(false); 
+
     // O jogo continua 800x600 (dimensoes do mapa), mas SFML escala pra janela maior
     m_janela.setView(sf::View(sf::FloatRect({0.f, 0.f}, {800.f, 600.f})));
 }
@@ -28,6 +31,21 @@ void Aplicacao::processarEventos() {
         if (evento->is<sf::Event::Closed>()) {
             m_janela.close();
         }
+        else if (const auto* tecla = evento->getIf<sf::Event::KeyPressed>()) {
+            if (tecla->code == sf::Keyboard::Key::Space && m_partida) {
+                alternarPartida();
+            }
+        }
+    }
+}
+
+void Aplicacao::alternarPartida() {
+    if (m_partida->estaEmAndamento()) {
+        m_partida->pausarPartida();
+    } else {
+        // Nao iniciada -> iniciar(); pausada -> retomar().
+        m_partida->iniciarPartida();
+        m_partida->retomarPartida();
     }
 }
 
