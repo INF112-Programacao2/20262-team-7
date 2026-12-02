@@ -6,12 +6,30 @@
 #include <string>
 #include <vector>
 #include "mapa.h"
+#include "ImagemNaoEncontradaException.h"
 
-// Desenha personagens parados em posicoes fixas do mapa (so para visualizar as imagens)
+class Tabuleiro; // da logica do jogo (src/Tabuleiro.h)
+class Partida;   // controla a partida 
+
+// Desenha as imagens do jogo sobre o mapa
 class Interface {
 public:
     Interface();
+
+    // Teste 2: personagens parados em posicoes fixas
     void desenhar(sf::RenderWindow& janela);
+
+    // Teste 3: desenha defensores, inimigos e projeteis do Tabuleiro
+    void desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tabuleiro);
+
+    void desenharHUD(sf::RenderWindow& janela, Partida& partida);
+
+    static inline const std::string DIR_FONTES = "assets/fontes/"; 
+
+    void desenharCardsHUD(sf::RenderWindow& janela, const std::vector<std::string>& disponiveis, const std::string& selecionado);
+
+    // Retorna true se clicou em algum card e atualiza 'selecionado'
+    bool selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string>& disponiveis, std::string& selecionado) const;
 
 private:
     struct Personagem {
@@ -19,10 +37,18 @@ private:
         int linha, coluna;  // celula do mapa onde fica
     };
 
-    const sf::Texture* textura(const std::string& arquivo);
+    // Carrega a textura na primeira vez; lanca ImagemNaoEncontradaException se falhar
+    const sf::Texture& textura(const std::string& arquivo);
+
+    // Desenha a imagem centralizada no ponto (x, y), em pixels, ajustada ao tamanho de um tile
+    void desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y);
 
     std::vector<Personagem> m_personagens;
     std::map<std::string, sf::Texture> m_texturas;
+
+    sf::Font m_fonte;
+
+    sf::FloatRect areaCard(int indice) const;
 };
 
 #endif

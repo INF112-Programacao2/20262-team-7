@@ -1,10 +1,17 @@
 #include "../../include/core/core.h"
 
 int main() {
-    Aplicacao app; // Instancia do gerenciador
-
-    // Executa o loop principal do jogo
-    app.rodar();
-
+    try {
+        Aplicacao app; // so o mapa
+        app.rodar();
+    } catch (const ImagemNaoEncontradaException& e) {
+        std::cerr << "[ERRO] " << e.what() << "\n"
+                  << "Rode o programa a partir da raiz do projeto (onde fica a pasta assets/)."
+                  << std::endl;
+        return 1;
+    } catch (const std::exception& e) {
+        std::cerr << "[ERRO] " << e.what() << std::endl;
+        return 1;
+    }
     return 0;
 }

@@ -7,23 +7,39 @@
 #include "mapa.h"
 #include "interface.h"
 
+class Partida; // controla a partida (tabuleiro, economia, ondas...)
+
 class Aplicacao {
 public:
     // mostrarPersonagens = false -> so o mapa (teste 1)
     // mostrarPersonagens = true  -> mapa + personagens parados (teste 2)
     explicit Aplicacao(bool mostrarPersonagens = false);
     void rodar(); // executa o loop principal do jogo
+    void setPartida(Partida* partida) { m_partida = partida; }
 
 private:
     void processarEventos(); // trata as entradas
     void atualizar(float dt); // atualiza o estado do jogo com base no tempo
     void desenhar(); // renderiza os elementos gráficos na tela
-
+    void alternarPartida(); // inicia, pausa ou retoma a partida
+    
     sf::RenderWindow m_janela;
     sf::Clock m_relogio;
     Mapa m_mapa; // Instância do mapa do jogo
     Interface m_interface; // Personagens parados desenhados sobre o mapa
     bool m_mostrarPersonagens;
+
+    // --- Partida ---
+    Partida* m_partida = nullptr;
+
+    // Mesmo valor do passo da Partida (1 ciclo = 0,1 s)
+    static constexpr float PASSO_DE_TEMPO = 0.1f;
+    float m_acumulador = 0.0f;
+    
+    void tratarClique(sf::Vector2f pos);   // pos em coordenadas do mapa (800x600)
+
+    void selecionarPorTecla(sf::Keyboard::Key tecla);
+    std::string m_selecionado;   // "estudante", "professor"... (vazio = nenhum)
 };
 
 #endif

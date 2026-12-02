@@ -1,12 +1,17 @@
 #include "../../include/core/core.h"
 
-// Teste 2 de interface: igual ao teste 1 (abre a janela e desenha o mapa),
-// mas com os personagens (defensores, inimigos e nucleo) parados no mapa.
-
 int main() {
-    Aplicacao app(true); // true = desenha tambem os personagens
-
-    app.rodar();
-
+    try {
+        Aplicacao app(true); // mapa + personagens parados
+        app.rodar();
+    } catch (const ImagemNaoEncontradaException& e) {
+        std::cerr << "[ERRO] " << e.what() << "\n"
+                  << "Rode o programa a partir da raiz do projeto (onde fica a pasta assets/)."
+                  << std::endl;
+        return 1;
+    } catch (const std::exception& e) {
+        std::cerr << "[ERRO] " << e.what() << std::endl;
+        return 1;
+    }
     return 0;
 }
