@@ -18,6 +18,10 @@ public:
     static constexpr int COLUNA_INICIO_JOGO = 3;  // Colunas 0, 1 e 2 = 120px à esquerda
     static constexpr int COLUNA_FIM_JOGO = 17;    // Colunas 17, 18 e 19 = 120px à direita
 
+    // Tamanho da area jogavel (e do Tabuleiro da logica)
+    static constexpr int LINHAS_JOGO  = LINHA_INICIO_LAGO - LINHAS_HUD;       // 9
+    static constexpr int COLUNAS_JOGO = COLUNA_FIM_JOGO - COLUNA_INICIO_JOGO; // 14
+
     static constexpr float TAMANHO_TILE = 40.0f;
     static constexpr float MARGEM = 1.0f;
     

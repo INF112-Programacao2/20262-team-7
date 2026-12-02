@@ -41,5 +41,9 @@ void Aplicacao::desenhar() {
         m_interface.desenhar(m_janela);
     }
 
+    if (m_tabuleiro) {
+        m_interface.desenharTabuleiro(m_janela, *m_tabuleiro);
+    }
+
     m_janela.display();
 }

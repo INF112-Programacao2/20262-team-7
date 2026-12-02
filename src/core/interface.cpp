@@ -1,6 +1,31 @@
 #include "core/interface.h"
 #include <algorithm>
 #include <iostream>
+#include "Tabuleiro.h"
+#include "Defensor.h"
+#include "Inimigo.h"
+#include "Projetil.h"
+
+namespace {
+    // get_nome() de cada personagem -> arquivo em assets/imagens/
+    const std::map<std::string, std::string> IMAGEM_DO_PERSONAGEM = {
+        {"Estudante de Informática", "aluno.png"},
+        {"Professor de Cálculo",     "Professor.png"},
+        {"Monitor da Turma",         "Monitor.png"},
+        {"Cozinheiro do RU",         "cozinheiro.png"},
+        {"Prova Surpresa",           "prova_surpresa.png"},
+        {"Prazo de Entrega",         "prazo_de_entrega.png"},
+        {"Reprovação",               "reprovacao.png"},
+    };
+
+    // Celula do Tabuleiro (linha, coluna) -> centro dela na janela, em pixels
+    float pixelX(double coluna) {
+        return (Mapa::COLUNA_INICIO_JOGO + static_cast<float>(coluna) + 0.5f) * Mapa::TAMANHO_TILE;
+    }
+    float pixelY(int linha) {
+        return (Mapa::LINHAS_HUD + linha + 0.5f) * Mapa::TAMANHO_TILE;
+    }
+}
 
 Interface::Interface() {
     // Defensores (linha 7)
@@ -37,22 +62,51 @@ const sf::Texture& Interface::textura(const std::string& arquivo) {
     return m_texturas.emplace(arquivo, std::move(tex)).first->second;
 }
 
+void Interface::desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y) {
+    const sf::Texture& tex = textura(arquivo);
+    sf::Sprite sprite(tex);
+
+    // Ajusta a imagem (32x32 ou 96x96) para caber em um tile de 40x40
+    sf::Vector2u t = tex.getSize();
+    float escala = Mapa::TAMANHO_TILE / static_cast<float>(std::max(t.x, t.y));
+    sprite.setScale({escala, escala});
+
+    // Centraliza no ponto
+    sprite.setOrigin({t.x / 2.0f, t.y / 2.0f});
+    sprite.setPosition({x, y});
+
+    janela.draw(sprite);
+}
+
 void Interface::desenhar(sf::RenderWindow& janela) {
     for (const Personagem& p : m_personagens) {
-        const sf::Texture& tex = textura(p.imagem);
+        desenharImagem(janela, p.imagem, pixelX(p.coluna - Mapa::COLUNA_INICIO_JOGO + 0.0), pixelY(p.linha - Mapa::LINHAS_HUD));
+    }
+}
 
-        sf::Sprite sprite(tex);
+void Interface::desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tabuleiro) {
+    for (int l = 0; l < tabuleiro.get_linhas(); l++) {
+        // Defensores: um por celula
+        for (int c = 0; c < tabuleiro.get_colunas(); c++) {
+            Defensor* d = tabuleiro.get_defensor(l, c);
+            if (d) {
+                desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(d->get_nome()), pixelX(c), pixelY(l));
+            }
+        }
 
-        // Ajusta a imagem (32x32 ou 96x96) para caber em um tile de 40x40
-        sf::Vector2u t = tex.getSize();
-        float escala = Mapa::TAMANHO_TILE / static_cast<float>(std::max(t.x, t.y));
-        sprite.setScale({escala, escala});
+        // Inimigos: a coluna e double (eles andam aos poucos)
+        for (Inimigo* i : tabuleiro.get_inimigos_na_linha(l)) {
+            desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(i->get_nome()), pixelX(i->get_coluna()), pixelY(l));
+        }
+    }
 
-        // Centraliza na celula
-        sprite.setOrigin({t.x / 2.0f, t.y / 2.0f});
-        sprite.setPosition({(p.coluna + 0.5f) * Mapa::TAMANHO_TILE,
-                            (p.linha  + 0.5f) * Mapa::TAMANHO_TILE});
-
-        janela.draw(sprite);
+    // Projeteis: bolinha amarela
+    sf::CircleShape bola(5.0f);
+    bola.setOrigin({5.0f, 5.0f});
+    bola.setFillColor(sf::Color(255, 220, 0));
+    for (Projetil* p : tabuleiro.get_projeteis()) {
+        if (!p->esta_ativo()) continue;
+        bola.setPosition({pixelX(p->get_coluna()), pixelY(p->get_linha())});
+        janela.draw(bola);
     }
 }

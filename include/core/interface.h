@@ -8,11 +8,18 @@
 #include "mapa.h"
 #include "ImagemNaoEncontradaException.h"
 
-// Desenha personagens parados em posicoes fixas do mapa (so para visualizar as imagens)
+class Tabuleiro; // da logica do jogo (src/Tabuleiro.h)
+
+// Desenha as imagens do jogo sobre o mapa
 class Interface {
 public:
     Interface();
+
+    // Teste 2: personagens parados em posicoes fixas
     void desenhar(sf::RenderWindow& janela);
+
+    // Teste 3: desenha defensores, inimigos e projeteis do Tabuleiro
+    void desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tabuleiro);
 
 private:
     struct Personagem {
@@ -22,6 +29,9 @@ private:
 
     // Carrega a textura na primeira vez; lanca ImagemNaoEncontradaException se falhar
     const sf::Texture& textura(const std::string& arquivo);
+
+    // Desenha a imagem centralizada no ponto (x, y), em pixels, ajustada ao tamanho de um tile
+    void desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y);
 
     std::vector<Personagem> m_personagens;
     std::map<std::string, sf::Texture> m_texturas;
