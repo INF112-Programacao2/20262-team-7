@@ -62,10 +62,8 @@ void Aplicacao::tratarTecla(sf::Keyboard::Key tecla)
     switch (m_estado)
     {
     case Estado::Menu:
-        // TEMPORÁRIO: na etapa 2 isso vira o botão "Jogar"
-        if (tecla == sf::Keyboard::Key::Enter)
-            mudarEstado(Estado::Jogando);
-        break;
+    // Atalho de teclado (o botão "Jogar" faz a mesma coisa)
+    if (tecla == sf::Keyboard::Key::Enter) mudarEstado(Estado::Jogando); break;
 
     case Estado::Jogando:
         if (tecla == sf::Keyboard::Key::Space)
@@ -145,13 +143,25 @@ void Aplicacao::desenhar()
                                      m_partida->getEconomia().getSaldo());
     }
 
+    if (m_estado == Estado::Menu) {
+        sf::Vector2f mouse = m_janela.mapPixelToCoords(sf::Mouse::getPosition(m_janela));
+        m_interface.desenharMenu(m_janela, mouse);
+    }
+
     m_janela.display();
 }
 
-void Aplicacao::tratarClique(sf::Vector2f pos)
-{
-    if (m_estado != Estado::Jogando || !m_partida)
+void Aplicacao::tratarClique(sf::Vector2f pos) {
+    if (m_estado == Estado::Menu) {
+        if (m_interface.cliqueJogar(pos)) {
+            mudarEstado(Estado::Jogando);
+        } else if (m_interface.cliqueSair(pos)) {
+            m_janela.close();
+        }
         return;
+    }
+
+    if (m_estado != Estado::Jogando || !m_partida) return;
 
     const auto &disponiveis = m_partida->getFase().getDefensoresDisponiveis();
 

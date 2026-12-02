@@ -266,3 +266,69 @@ bool Interface::selecionarCardHUD(sf::Vector2f pos, const std::vector<std::strin
     }
     return false;
 }
+
+sf::FloatRect Interface::areaBotaoJogar() const {
+    return sf::FloatRect({300.f, 280.f}, {200.f, 56.f});
+}
+
+sf::FloatRect Interface::areaBotaoSair() const {
+    return sf::FloatRect({300.f, 360.f}, {200.f, 56.f});
+}
+
+bool Interface::cliqueJogar(sf::Vector2f pos) const {
+    return areaBotaoJogar().contains(pos);
+}
+
+bool Interface::cliqueSair(sf::Vector2f pos) const {
+    return areaBotaoSair().contains(pos);
+}
+
+void Interface::desenharBotao(sf::RenderWindow& janela, sf::FloatRect area,
+                              const std::string& texto, bool destacado) {
+    sf::RectangleShape fundo(area.size);
+    fundo.setPosition(area.position);
+    fundo.setFillColor(destacado ? sf::Color(60, 60, 20, 220) : sf::Color(0, 0, 0, 180));
+    fundo.setOutlineColor(destacado ? sf::Color(255, 220, 60) : sf::Color(255, 255, 255, 120));
+    fundo.setOutlineThickness(2.f);
+    janela.draw(fundo);
+
+    sf::Text t(m_fonte, texto, 26);
+    t.setFillColor(destacado ? sf::Color(255, 220, 60) : sf::Color::White);
+    // Centraliza o texto no meio do botão
+    sf::FloatRect b = t.getLocalBounds();
+    t.setOrigin({b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f});
+    t.setPosition({area.position.x + area.size.x / 2.f,
+                   area.position.y + area.size.y / 2.f});
+    janela.draw(t);
+}
+
+void Interface::desenharMenu(sf::RenderWindow& janela, sf::Vector2f mouse) {
+    // Camada escura por cima do mapa, para o texto ficar legível
+    sf::RectangleShape escuro({800.f, 600.f});
+    escuro.setFillColor(sf::Color(0, 0, 0, 150));
+    janela.draw(escuro);
+
+    // Título
+    sf::Text titulo(m_fonte, "Tower Defense UFV", 56);
+    titulo.setFillColor(sf::Color(255, 225, 90));
+    titulo.setOutlineColor(sf::Color::Black);
+    titulo.setOutlineThickness(3.f);
+    sf::FloatRect bt = titulo.getLocalBounds();
+    titulo.setOrigin({bt.position.x + bt.size.x / 2.f, bt.position.y + bt.size.y / 2.f});
+    titulo.setPosition({400.f, 170.f});
+    janela.draw(titulo);
+
+    // Subtítulo
+    sf::Text sub(m_fonte, "Defenda o campus!", 22);
+    sub.setFillColor(sf::Color::White);
+    sub.setOutlineColor(sf::Color::Black);
+    sub.setOutlineThickness(2.f);
+    sf::FloatRect bs = sub.getLocalBounds();
+    sub.setOrigin({bs.position.x + bs.size.x / 2.f, bs.position.y + bs.size.y / 2.f});
+    sub.setPosition({400.f, 225.f});
+    janela.draw(sub);
+
+    // Botões (ficam amarelos quando o mouse está em cima)
+    desenharBotao(janela, areaBotaoJogar(), "Jogar", areaBotaoJogar().contains(mouse));
+    desenharBotao(janela, areaBotaoSair(),  "Sair",  areaBotaoSair().contains(mouse));
+}

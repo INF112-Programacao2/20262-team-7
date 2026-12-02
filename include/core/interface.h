@@ -31,6 +31,11 @@ public:
     // Retorna true se clicou em algum card e atualiza 'selecionado'
     bool selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string>& disponiveis, std::string& selecionado) const;
 
+    // Tela inicial: título e botões. 'mouse' serve para destacar o botão sob o cursor
+    void desenharMenu(sf::RenderWindow& janela, sf::Vector2f mouse);
+    bool cliqueJogar(sf::Vector2f pos) const;
+    bool cliqueSair(sf::Vector2f pos) const;
+
 private:
     struct Personagem {
         std::string imagem; // arquivo em assets/imagens/
@@ -52,6 +57,11 @@ private:
     sf::Font m_fonte;
 
     sf::FloatRect areaCard(int indice) const;
+
+    sf::FloatRect areaBotaoJogar() const;
+    sf::FloatRect areaBotaoSair() const;
+    void desenharBotao(sf::RenderWindow& janela, sf::FloatRect area,
+                       const std::string& texto, bool destacado);
 };
 
 #endif
