@@ -144,3 +144,11 @@ GerenciadorDeOndas& Partida::getGerenciadorDeOndas() {
 float Partida::getTempoDecorrido() const {
     return tempoDecorrido;
 }
+
+bool Partida::venceu() const {
+    return dynamic_cast<EstadoVitoria*>(estadoAtual) != nullptr;
+}
+
+bool Partida::perdeu() const {
+    return dynamic_cast<EstadoDerrota*>(estadoAtual) != nullptr;
+}
