@@ -4,4 +4,4 @@ testes/testes_desatualizados/teste_*
 !testes/testes_desatualizados/teste_*.cpp
 *.exe
 .vscode/
-
+build/
