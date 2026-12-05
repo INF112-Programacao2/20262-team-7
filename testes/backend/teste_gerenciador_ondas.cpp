@@ -172,6 +172,6 @@ int main(void)
   // de saírem iguais é de 1 em 5^100, ou seja, na prática nunca acontece)
   std::vector<int> outra = sortear_linhas(criar_fase_sorteio(100), 100);
   assert(primeira != outra);
-  std::cout << "ok: sorteio aleatório das linhas\n"
+  std::cout << "ok: sorteio aleatório das linhas\n"<< std::endl;
   std::cout << "Todos os testes do GerenciadorDeOndas passaram.\n";
 }

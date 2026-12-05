@@ -24,8 +24,9 @@ int main()
 
         // Declarada antes da Aplicacao: so e apagada depois que ela fecha
          Fase fase("Teste ondas", "media", Mapa::LINHAS_JOGO, Mapa::COLUNAS_JOGO,
-                  200, 20, {"estudante", "professor", "monitor", "cozinheiro"},
-                  {onda1, onda2, onda3}, 45);   // 45 = semente
+                  10000, 10000
+                  , {"estudante", "professor", "monitor", "cozinheiro"},
+                  {onda1, onda2, onda3});
         Partida partida(fase);
 
         Aplicacao app;
