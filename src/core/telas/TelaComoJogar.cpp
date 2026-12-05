@@ -32,7 +32,8 @@ TelaComoJogar::TelaComoJogar(GerenciadorDeTelas& gerenciador, Interface& interfa
 
 
 bool TelaComoJogar::desenhaJogoAoFundo() const {
-    return m_gerenciador.getOrigemComoJogar() == Estado::Jogando;
+    const Estado origem = m_gerenciador.getOrigemComoJogar();
+    return origem == Estado::Jogando || origem == Estado::Pausado;
 }
 
 void TelaComoJogar::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse) {

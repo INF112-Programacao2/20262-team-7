@@ -16,6 +16,7 @@ class TelaPause : public Tela {
     private:
         Botao m_continuar;
         Botao m_reiniciar;
+        Botao m_comoJogar;
         Botao m_menu;
 
         bool m_confirmando = false;   // true = o botão Reiniciar está pedindo confirmação
