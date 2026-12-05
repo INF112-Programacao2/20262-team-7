@@ -11,7 +11,7 @@
 #include <cmath>
 #include <iostream>
 
-void  TelaJogo::atualizar(float dt) {
+void TelaJogo::atualizar(float dt) {
     Partida* partida = m_gerenciador.getPartida();
     if (!partida) return;
 
@@ -19,6 +19,11 @@ void  TelaJogo::atualizar(float dt) {
     while (m_acumulador >= PASSO_DE_TEMPO) {
         partida->executarCiclo();
         m_acumulador -= PASSO_DE_TEMPO;
+    }
+
+    // A Partida decide quando acaba; a tela só pergunta
+    if (partida->venceu()) {
+        m_gerenciador.mudarEstado(Estado::Vitoria);
     }
 }
 
