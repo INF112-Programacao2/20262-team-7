@@ -58,6 +58,12 @@ Interface::Interface() {
     if (!m_fonte.openFromFile(fonte)) {
         throw ImagemNaoEncontradaException(fonte); 
     }
+
+    const std::string fonteNumeros = DIR_FONTES + "PressStart2P-Regular.ttf";
+    if (!m_fonteNumeros.openFromFile(fonteNumeros)) {
+        throw ImagemNaoEncontradaException(fonteNumeros);
+    }
+    m_fonteNumeros.setSmooth(false);
 }
 
 const sf::Texture& Interface::textura(const std::string& arquivo) {

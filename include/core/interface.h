@@ -60,6 +60,7 @@ private:
     std::map<std::string, int> m_custos;
 
     sf::Font m_fonte;
+    sf::Font m_fonteNumeros; 
 
     sf::FloatRect areaCard(int indice) const;
 
