@@ -62,13 +62,19 @@ void Defensor::reiniciar_intervalo() {
     tempo_desde_ultima_acao = 0;
 }
 
+
+// Os defensores tem um limite de alcance, logo
+// não basta saber estão na linha, devem também estar no alcance
 Inimigo* Defensor::inimigo_no_alcance(Tabuleiro& tabuleiro) {
     Inimigo* mais_proximo = nullptr;
     for(Inimigo* inimigo : tabuleiro.get_inimigos_na_linha(linha)) {
       double distancia = inimigo->get_coluna() - coluna;
+      
       // Só vale o inimigo que já entrou no tabuleiro
       bool valido = inimigo->esta_viva() && distancia > 0 && distancia <= alcance
         && inimigo->get_coluna() < tabuleiro.get_colunas();
+    
+      // Verifica também se já não há um mais proximo, pela prioridade.
       if(valido && (mais_proximo == nullptr || inimigo->get_coluna() < mais_proximo->get_coluna()))
         mais_proximo = inimigo;
     }
