@@ -5,6 +5,7 @@ Entidade::Entidade(int _linha, double _coluna, int vidaMaxima) :
 
 Entidade::~Entidade() {}
 
+// Todas as entidades são vulneraveis, pois bloqueiam o caminho uma das outras
 void Entidade::receber_dano(int dano) {
     if(vida-dano>=0)
       vida-=dano;

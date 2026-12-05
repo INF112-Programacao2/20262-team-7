@@ -20,6 +20,8 @@ public:
 
   // Chamado a cada passo de tempo. Cada subclasse age do seu jeito.
   virtual void atualizar(Tabuleiro& tabuleiro, Economia& economia, Nucleo& nucleo) = 0;
+
+  // Metodo virtual puro
   virtual std::string get_nome() const = 0;
 
   void receber_dano(int dano);
