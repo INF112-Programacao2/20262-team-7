@@ -87,6 +87,17 @@ namespace {
         cheia.setFillColor(cor);
         janela.draw(cheia);
     }
+
+    // Quantos passos (10 passos = 1 s) dura o efeito de um golpe de inimigo
+    const int DURACAO_GOLPE = 4;
+
+    // Pixels que o inimigo "avanca" sobre o defensor logo depois de bater: 8, 5, 2 e volta ao lugar
+    float investidaDoInimigo(Inimigo& inimigo) {
+        if (!inimigo.esta_atacando() || inimigo.get_ataques_realizados() == 0) return 0.0f;
+
+        const int passos = inimigo.get_passos_desde_ataque();
+        return passos < 3 ? 8.0f - passos * 3.0f : 0.0f;
+    }
 }
 
 Interface::Interface() {
@@ -138,7 +149,7 @@ const sf::Texture& Interface::textura(const std::string& arquivo) {
     return m_texturas.emplace(arquivo, std::move(tex)).first->second;
 }
 
-void Interface::desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y, float tamanho, std::uint8_t opacidade) {
+void Interface::desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y, float tamanho, std::uint8_t opacidade, sf::Color cor) {
     const sf::Texture& tex = textura(arquivo);
     sf::Sprite sprite(tex);
 
@@ -150,7 +161,7 @@ void Interface::desenharImagem(sf::RenderWindow& janela, const std::string& arqu
     // Centraliza no ponto
     sprite.setOrigin({t.x / 2.0f, t.y / 2.0f});
     sprite.setPosition({x, y});
-    sprite.setColor(sf::Color(255, 255, 255, opacidade));
+    sprite.setColor(sf::Color(cor.r, cor.g, cor.b, opacidade));
 
     janela.draw(sprite);
 }
@@ -185,17 +196,35 @@ void Interface::desenhar(sf::RenderWindow& janela) {
 
 void Interface::desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tabuleiro) {
     for (int l = 0; l < tabuleiro.get_linhas(); l++) {
-        // Defensores: um por celula
+        // Quais defensores acabaram de apanhar nesta linha (0 = normal, 1 = vermelho total)
+        std::vector<float> golpe(tabuleiro.get_colunas(), 0.0f);
+        for (Inimigo* i : tabuleiro.get_inimigos_na_linha(l)) {
+            if (!i->esta_atacando() || i->get_ataques_realizados() == 0) continue;
+
+            const int passos = i->get_passos_desde_ataque(); // 0 = acabou de bater
+            if (passos >= DURACAO_GOLPE) continue;
+
+            // O inimigo para encostado no defensor: o alvo esta na celula logo a frente dele
+            const int alvo = static_cast<int>(std::lround(i->get_coluna())) - 1;
+            if (alvo < 0 || alvo >= tabuleiro.get_colunas()) continue;
+
+            golpe[alvo] = std::max(golpe[alvo], 1.0f - passos / static_cast<float>(DURACAO_GOLPE));
+        }
+
+        // Defensores: um por celula (ficam vermelhos quando acabam de apanhar)
         for (int c = 0; c < tabuleiro.get_colunas(); c++) {
             Defensor* d = tabuleiro.get_defensor(l, c);
             if (d) {
-                desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(d->get_nome()), pixelX(c), pixelY(l));
+                const auto tom = static_cast<std::uint8_t>(255 - 190 * golpe[c]); // 255 normal -> 65 bem vermelho
+                desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(d->get_nome()),
+                               pixelX(c), pixelY(l), Mapa::TAMANHO_TILE, 255,
+                               sf::Color(255, tom, tom));
             }
         }
 
-        // Inimigos: a coluna e double (eles andam aos poucos)
+        // Inimigos: a coluna e double (eles andam aos poucos); ao bater, avancam sobre o defensor
         for (Inimigo* i : tabuleiro.get_inimigos_na_linha(l)) {
-            desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(i->get_nome()), pixelX(i->get_coluna()), pixelY(l));
+            desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(i->get_nome()), pixelX(i->get_coluna()) - investidaDoInimigo(*i), pixelY(l));
         }
     }
 
@@ -228,6 +257,39 @@ void Interface::desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tab
                 desenharBarraDeVida(janela, std::round(pixelX(c)), std::round(pixelY(l)) + 14.0f,
                                     d->get_vida(), d->get_vida_maxima());
             }
+        }
+    }
+
+    // Explosao e dano quando um inimigo bate em um defensor
+    desenharDanosDosInimigos(janela, tabuleiro);
+}
+
+void Interface::desenharDanosDosInimigos(sf::RenderWindow& janela, const Tabuleiro& tabuleiro) {
+    for (int l = 0; l < tabuleiro.get_linhas(); l++) {
+        for (Inimigo* inimigo : tabuleiro.get_inimigos_na_linha(l)) {
+            if (!inimigo->esta_atacando() || inimigo->get_ataques_realizados() == 0) continue;
+
+            const int passos = inimigo->get_passos_desde_ataque(); // 0 = acabou de bater
+            if (passos >= DURACAO_GOLPE) continue;
+
+            const float prog = (passos + 1) / static_cast<float>(DURACAO_GOLPE); // 0..1 durante o efeito
+            const std::uint8_t opacidade = static_cast<std::uint8_t>(255 * (1.0f - prog * prog));
+
+            // O defensor atingido esta na celula logo a frente do inimigo (ele para encostado nele)
+            const int colunaAlvo = static_cast<int>(std::lround(inimigo->get_coluna())) - 1;
+            const float xAlvo = std::round(pixelX(colunaAlvo));
+            const float y = std::round(pixelY(l));
+
+            // Dano subindo e sumindo sobre o defensor
+            sf::Text numero(m_fonteNumeros, "-" + std::to_string(inimigo->get_dano()), 16);
+            numero.setFillColor(sf::Color(255, 80, 80, opacidade));
+            numero.setOutlineColor(sf::Color(0, 0, 0, opacidade));
+            numero.setOutlineThickness(2.0f);
+
+            const sf::FloatRect caixa = numero.getLocalBounds();
+            numero.setOrigin({caixa.position.x + caixa.size.x / 2.0f, caixa.position.y + caixa.size.y / 2.0f});
+            numero.setPosition({xAlvo, std::round(y - 22.0f - prog * 14.0f)});
+            janela.draw(numero);
         }
     }
 }
