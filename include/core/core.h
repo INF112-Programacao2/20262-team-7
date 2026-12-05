@@ -6,9 +6,9 @@
 #include <iostream>
 #include "mapa.h"
 #include "interface.h"
+#include "telas/Estado.h"
 
 class Partida; // controla a partida (tabuleiro, economia, ondas...)
-enum class Estado { Menu, Jogando, Pausado, Vitoria, Derrota };
 
 class Aplicacao {
 public:
@@ -17,6 +17,8 @@ public:
     explicit Aplicacao(bool mostrarPersonagens = false);
     void rodar(); // executa o loop principal do jogo
     void setPartida(Partida* partida) { m_partida = partida; }
+    Partida* getPartida() const { return m_partida; }
+    void fechar() { m_janela.close(); }
 
 private:
     void processarEventos(); // trata as entradas
