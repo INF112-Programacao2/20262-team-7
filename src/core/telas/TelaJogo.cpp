@@ -21,8 +21,10 @@ void TelaJogo::atualizar(float dt) {
         m_acumulador -= PASSO_DE_TEMPO;
     }
 
-    // A Partida decide quando acaba; a tela só pergunta
-    if (partida->venceu()) {
+    // A derrota vem primeiro, igual na Partida: se o último inimigo derrubou o núcleo, o jogador perdeu
+    if (partida->perdeu()) {
+        m_gerenciador.mudarEstado(Estado::Derrota);
+    } else if (partida->venceu()) {
         m_gerenciador.mudarEstado(Estado::Vitoria);
     }
 }
