@@ -579,10 +579,12 @@ void Interface::desenharCamadaEscura(sf::RenderWindow &janela, std::uint8_t opac
     janela.draw(escuro);
 }
 
-void Interface::desenharOnda(sf::RenderWindow &janela, int ondaAtual, int totalOndas)
-{
-    sf::RectangleShape fundo({190.f, 38.f});
-    fundo.setPosition({600.f, 12.f});
+void Interface::desenharOnda(sf::RenderWindow& janela, int ondaAtual, int totalOndas) {
+    const float largura = 110.f;                 // era 190
+    const float x = 800.f - largura - 10.f;      // encostada no canto direito, com 10px de folga
+
+    sf::RectangleShape fundo({largura, 38.f});
+    fundo.setPosition({x, 12.f});
     fundo.setFillColor(sf::Color(0, 0, 0, 160));
     fundo.setOutlineColor(sf::Color(255, 255, 255, 60));
     fundo.setOutlineThickness(1.f);
@@ -590,7 +592,7 @@ void Interface::desenharOnda(sf::RenderWindow &janela, int ondaAtual, int totalO
 
     desenharTextoCentralizado(janela,
                               "Onda " + std::to_string(ondaAtual) + "/" + std::to_string(totalOndas),
-                              20, {695.f, 31.f}, sf::Color::White, 2.f);
+                              18, {x + largura / 2.f, 31.f}, sf::Color::White, 2.f);
 }
 
 void Interface::desenharAvisoOnda(sf::RenderWindow &janela, const std::string &texto)
