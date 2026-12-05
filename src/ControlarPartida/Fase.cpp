@@ -7,7 +7,7 @@ Fase::Fase(const std::string& nome, const std::string& dificuldade,
            const std::vector<ConfigOnda>& cronograma)
     : _nome(nome), _dificuldade(dificuldade), _linhas(linhas), _colunas(colunas),
       _saldoInicial(saldoInicial), _vidaInicialNucleo(vidaInicialNucleo),
-      _defensoresDisponiveis(defensoresDisponiveis), _cronograma(cronograma) {
+      _defensoresDisponiveis(defensoresDisponiveis), _cronograma(cronograma){
 }
 
 void Fase::getInfo() const {
