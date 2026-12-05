@@ -576,3 +576,22 @@ void Interface::desenharPause(sf::RenderWindow& janela, sf::Vector2f mouse) {
     desenharBotao(janela, areaBotaoReiniciar(),     "Reiniciar",      areaBotaoReiniciar().contains(mouse));
     desenharBotao(janela, areaBotaoMenuPrincipal(), "Menu principal", areaBotaoMenuPrincipal().contains(mouse));
 }
+
+void Interface::desenharTextoCentralizado(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
+                                          sf::Vector2f centro, sf::Color cor, float contorno) {
+    sf::Text t(m_fonte, texto, tamanho);
+    t.setFillColor(cor);
+    t.setOutlineColor(sf::Color::Black);
+    t.setOutlineThickness(contorno);
+
+    sf::FloatRect b = t.getLocalBounds();
+    t.setOrigin({b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f});
+    t.setPosition(centro);
+    janela.draw(t);
+}
+
+void Interface::desenharCamadaEscura(sf::RenderWindow& janela, std::uint8_t opacidade) {
+    sf::RectangleShape escuro({800.f, 600.f});
+    escuro.setFillColor(sf::Color(0, 0, 0, opacidade));
+    janela.draw(escuro);
+}
