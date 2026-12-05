@@ -7,10 +7,12 @@
 #include "core/core.h"
 #include "ControlarPartida/Partida.h"
 #include "core/telas/TelaComoJogar.h"
+#include "core/telas/TelaMenu.h"
 
 GerenciadorDeTelas::GerenciadorDeTelas(Aplicacao& app, Interface& interface)
     : m_app(app) {
     m_telas[Estado::Inicial] = std::make_unique<TelaInicial>(*this, interface);
+    m_telas[Estado::Menu] = std::make_unique<TelaMenu>(*this, interface);
     m_telas[Estado::ComoJogar] = std::make_unique<TelaComoJogar>(*this, interface);
     m_telas[Estado::Jogando] = std::make_unique<TelaJogo>(*this, interface);
     m_telas[Estado::Pausado] = std::make_unique<TelaPause>(*this, interface);

@@ -1,6 +1,7 @@
 #ifndef ESTADO_H
 #define ESTADO_H
 
-enum class Estado { Inicial, ComoJogar, Jogando, Pausado, Vitoria, Derrota };
+// Menu = tela de escolha do modo (Interativo ou Headless)
+enum class Estado { Inicial, Menu, ComoJogar, Jogando, Pausado, Vitoria, Derrota };
 
 #endif
