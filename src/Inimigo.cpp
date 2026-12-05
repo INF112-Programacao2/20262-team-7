@@ -87,3 +87,7 @@ void Inimigo::atualizar(Tabuleiro& tabuleiro, Economia&, Nucleo& nucleo) {
 void Inimigo::creditar_recompensa(Economia& economia) {
   economia.adicionarSaldo(recompensa);
 }
+
+int Inimigo::get_passos_desde_ataque() const {
+  return tempo_desde_ataque;
+}

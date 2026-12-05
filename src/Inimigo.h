@@ -41,6 +41,8 @@ public:
   void set_velocidade(double nova_velocidade);
   void aplicar_reforco(double fator);
 
+  // 0 = acabou de bater neste passo (so para animacao; so faz sentido se ja bateu alguma vez)
+  int get_passos_desde_ataque() const;
 };
 
 #endif
