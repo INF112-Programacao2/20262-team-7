@@ -6,7 +6,9 @@
 #include "Tabuleiro.h"
 #include "Defensor.h"
 #include "FabricaDeEntidades.h"
+#include "ControlarPartida/GerenciadorDeOndas.h"
 
+#include <string>
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -21,7 +23,17 @@ void TelaJogo::atualizar(float dt) {
         m_acumulador -= PASSO_DE_TEMPO;
     }
 
-    // A derrota vem primeiro, igual na Partida: se o último inimigo derrubou o núcleo, o jogador perdeu
+    // Onda nova: mostra o aviso por alguns segundos
+    const int onda = partida->getGerenciadorDeOndas().getOndaAtual();
+    if (onda != m_ultimaOnda) {
+        m_ultimaOnda = onda;
+        m_tempoAvisoOnda = DURACAO_AVISO_ONDA;
+    }
+    if (m_tempoAvisoOnda > 0.f) {
+        m_tempoAvisoOnda -= dt;
+    }
+
+    // A derrota vem primeiro, igual na Partida
     if (partida->perdeu()) {
         m_gerenciador.mudarEstado(Estado::Derrota);
     } else if (partida->venceu()) {
@@ -36,6 +48,13 @@ void TelaJogo::desenhar(sf::RenderWindow& janela, sf::Vector2f /*mouse*/) {
     m_interface.desenharTabuleiro(janela, partida->getTabuleiro());
     m_interface.desenharHUD(janela, *partida);
     m_interface.desenharCardsHUD(janela, partida->getFase().getDefensoresDisponiveis(), m_selecionado, partida->getEconomia().getSaldo());
+
+    // Onda atual no HUD e aviso quando uma onda nova começa
+    GerenciadorDeOndas& ondas = partida->getGerenciadorDeOndas();
+    m_interface.desenharOnda(janela, ondas.getOndaAtual(), ondas.getTotalOndas());
+    if (m_tempoAvisoOnda > 0.f) {
+        m_interface.desenharAvisoOnda(janela, "Onda " + std::to_string(ondas.getOndaAtual()) + " chegando!");
+    }
 
     // Se o jogador estiver arrastando um card do HUD, desenha o defensor preso ao mouse e pinta a célula de destino
     if(m_arrastando){
