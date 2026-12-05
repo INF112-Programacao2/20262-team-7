@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <exception>
 #include <iostream>
+#include <cmath>
+
 #include "Tabuleiro.h"
 #include "FabricaDeEntidades.h"
 #include "Defensor.h"
@@ -29,6 +31,36 @@ namespace {
     }
     float pixelY(int linha) {
         return (Mapa::LINHAS_HUD + linha + 0.5f) * Mapa::TAMANHO_TILE;
+    }
+
+    // id do defensor (como a Fase os chama) -> arquivo em assets/imagens/
+    std::string imagemDoDefensor(const std::string& id) {
+        if (id == "estudante")  return "aluno.png";
+        if (id == "professor")  return "Professor.png";
+        if (id == "monitor")    return "Monitor.png";
+        if (id == "cozinheiro") return "cozinheiro.png";
+        return "";
+    }
+
+    // Tamanho de fonte múltiplo de 8 mais próximo de 'px'
+    unsigned fonteMultiploDe8(float px) {
+        return 8u * static_cast<unsigned>(std::max(1L, std::lround(px / 8.f)));
+    }
+
+    // Escreve 'texto' com a borda esquerda em x e centralizado na vertical em yCentro.
+    // Devolve a largura ocupada.
+    float escreverNumero(sf::RenderWindow& janela, const sf::Font& fonte, const std::string& texto,
+                         unsigned tamanho, float x, float yCentro, sf::Color cor, float contorno = 2.f) {
+        sf::Text t(fonte, texto, tamanho);
+        t.setFillColor(cor);
+        t.setOutlineColor(sf::Color::Black);
+        t.setOutlineThickness(contorno);
+
+        sf::FloatRect caixa = t.getLocalBounds();
+        t.setOrigin({caixa.position.x, caixa.position.y + caixa.size.y / 2.f});
+        t.setPosition({x, yCentro});
+        janela.draw(t);
+        return caixa.size.x;
     }
 }
 
@@ -153,56 +185,63 @@ void Interface::desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tab
 }
 
 void Interface::desenharHUD(sf::RenderWindow& janela, Partida& partida) {
-    auto desenharBox = [&](float x, float y, float largura, float altura) {
-        sf::RectangleShape fundo({largura, altura});
-        fundo.setPosition({x, y});
-        fundo.setFillColor(sf::Color(0, 0, 0, 160));
-        fundo.setOutlineColor(sf::Color(255, 255, 255, 60));
+    // O jogo é desenhado numa view de 800x600 esticada para a janela. O HUD usa os pixels reais
+    // da janela: o texto não é esticado e fica nítido em qualquer tamanho de janela.
+    const sf::View viewJogo = janela.getView();
+    const float s = janela.getSize().x / viewJogo.getSize().x;   // escala jogo -> janela (ex.: 1,5)
+    janela.setView(janela.getDefaultView());
+
+    const float hudY = 14.f * s;
+    const float hudAltura = 52.f * s;
+    const float centroY = hudY + hudAltura / 2.f;
+
+    const float margem = 8.f * s;     // espaço interno da caixa
+    const float tamIcone = 40.f * s;  // ícone cabe dentro da caixa
+    const float espaco = 8.f * s;     // entre o ícone e o número
+    const unsigned tamTexto = fonteMultiploDe8(21.f * s);
+
+    // Caixa que se ajusta ao texto: [ícone] [número]. Devolve a coordenada x do fim da caixa.
+    auto desenharIndicador = [&](float x, const std::string& icone, const std::string& texto,
+                                 sf::Color cor) -> float {
+        sf::Text medida(m_fonteNumeros, texto, tamTexto);
+        const float largura = margem + tamIcone + espaco + medida.getLocalBounds().size.x + margem;
+
+        sf::RectangleShape fundo({largura, hudAltura});
+        fundo.setPosition({x, hudY});
+        fundo.setFillColor(sf::Color(0, 0, 0, 170));
+        fundo.setOutlineColor(sf::Color(255, 255, 255, 90));
         fundo.setOutlineThickness(1.f);
         janela.draw(fundo);
-    };
 
-    auto configurarTexto = [&](sf::Text& texto, float x, float y, sf::Color cor = sf::Color::White) {
-        texto.setFillColor(cor);
-        texto.setOutlineColor(sf::Color::Black);
-        texto.setOutlineThickness(2.f);
-        texto.setPosition({x, y});
+        desenharImagem(janela, icone, x + margem + tamIcone / 2.f, centroY, tamIcone);
+        escreverNumero(janela, m_fonteNumeros, texto, tamTexto,
+                       x + margem + tamIcone + espaco, centroY, cor);
+        return x + largura;
     };
-
-    const float hudY = 12.f;
-    const float hudAltura = 38.f;
-    const float centroIconeY = hudY + hudAltura / 2.f;
 
     // 1. Saldo (Fichas do RU)
-    desenharBox(10.f, hudY, 110.f, hudAltura);
-    desenharImagem(janela, "ficha.ru.png", 30.f, centroIconeY);
+    float fim = desenharIndicador(10.f * s, "ficha.ru.png",
+                                  std::to_string(partida.getEconomia().getSaldo()),
+                                  sf::Color(255, 225, 90));
 
-    sf::Text saldo(m_fonte, std::to_string(partida.getEconomia().getSaldo()), 22);
-    configurarTexto(saldo, 52.f, hudY + 5.f, sf::Color(255, 225, 90));
-    janela.draw(saldo);
-
-    // 2. Vida do Núcleo
+    // 2. Vida do Núcleo (fica vermelha quando está em perigo)
     const int vidaAtual = partida.getNucleo().getVidaAtual();
     const int vidaMax = partida.getNucleo().getVidaMaxima();
+    sf::Color corVida = (vidaAtual <= vidaMax * 0.3f) ? sf::Color(255, 90, 90) : sf::Color::White;
 
-    desenharBox(130.f, hudY, 125.f, hudAltura);
-    desenharImagem(janela, "nucleo.png", 150.f, centroIconeY);
+    desenharIndicador(fim + 10.f * s, "nucleo.png",
+                      std::to_string(vidaAtual) + "/" + std::to_string(vidaMax), corVida);
 
-    sf::Color corVida = (vidaAtual <= vidaMax * 0.3f)
-                            ? sf::Color(255, 90, 90)   // Vermelho em perigo
-                            : sf::Color::White;
-
-    sf::Text vida(m_fonte, std::to_string(vidaAtual) + "/" + std::to_string(vidaMax), 22);
-    configurarTexto(vida, 172.f, hudY + 5.f, corVida);
-    janela.draw(vida);
+    janela.setView(viewJogo); // volta para a view do jogo
 }
 
+// Área do card em coordenadas do JOGO (800x600): é a que o clique do mouse usa
 sf::FloatRect Interface::areaCard(int indice) const {
-    const float inicioX = 280.f; // Depois da caixa 10/10, sem sobrepor
-    const float topoY   = 14.f;
-    const float largura = 64.f;
-    const float altura  = 42.f;
-    const float espaco  = 8.f;
+    const float inicioX = 330.f; // Depois das caixas de saldo e vida, sem sobrepor
+    const float topoY   = 4.f;
+    const float largura = 72.f;
+    const float altura  = 72.f;  // desenho em cima, [ficha] custo embaixo
+    const float espaco  = 6.f;   // 4 cards terminam em x=636: não cobrem as pilastras (x>=681)
 
     float x = inicioX + indice * (largura + espaco);
     return sf::FloatRect({x, topoY}, {largura, altura});
@@ -217,56 +256,76 @@ void Interface::desenharCardsHUD(sf::RenderWindow& janela, const std::vector<std
         return "";
     };
 
+    // Mesmo esquema do HUD: desenha nos pixels reais da janela
+    const sf::View viewJogo = janela.getView();
+    const float s = janela.getSize().x / viewJogo.getSize().x;
+    janela.setView(janela.getDefaultView());
+
+    const unsigned tamTecla = fonteMultiploDe8(11.f * s);
+    const unsigned tamCusto = fonteMultiploDe8(16.f * s);
+    const float tamFicha = 24.f * s;
+    const float espacoFicha = 6.f * s;
+
     int total = std::min(4, static_cast<int>(disponiveis.size()));
     for (int i = 0; i < total; ++i) {
         const std::string& id = disponiveis[i];
-        sf::FloatRect rect = areaCard(i);
 
-        sf::RectangleShape card(rect.size);
-        card.setPosition(rect.position);
+        // areaCard está em coordenadas do jogo; aqui converte para pixels da janela
+        const sf::FloatRect jogo = areaCard(i);
+        const float x = jogo.position.x * s;
+        const float y = jogo.position.y * s;
+        const float w = jogo.size.x * s;
+        const float h = jogo.size.y * s;
+
+        sf::RectangleShape card({w, h});
+        card.setPosition({x, y});
         card.setFillColor(sf::Color(0, 0, 0, 165));
 
         if (id == selecionado) {
             card.setOutlineColor(sf::Color(255, 220, 60));
-            card.setOutlineThickness(2.f);
+            card.setOutlineThickness(3.f);
         } else {
             card.setOutlineColor(sf::Color(255, 255, 255, 70));
             card.setOutlineThickness(1.f);
         }
         janela.draw(card);
 
-        sf::Text tecla(m_fonte, "[" + std::to_string(i + 1) + "]", 12);
-        tecla.setFillColor(sf::Color(220, 220, 220));
-        tecla.setPosition({rect.position.x + 4.f, rect.position.y + 2.f});
-        janela.draw(tecla);
+        // Número da tecla de atalho (canto superior esquerdo)
+        escreverNumero(janela, m_fonteNumeros, std::to_string(i + 1), tamTecla,
+                       x + 6.f * s, y + 14.f * s, sf::Color(230, 230, 230));
 
-        // Sprite deslocado para nao bater no numero nem sair por cima
+        // Desenho do defensor
         std::string arquivo = imagemDoDefensor(id);
         if (!arquivo.empty()) {
-            desenharImagem(janela, arquivo, rect.position.x + 38.f, rect.position.y + 25.f);
+            desenharImagem(janela, arquivo, x + w / 2.f + 10.f * s, y + 24.f * s, 40.f * s);
         }
 
-                // Custo do defensor
+        // Custo: [ficha] número, centralizado no pé do card
         const int custo = custoDoDefensor(id);
         if (custo >= 0) {
             const bool semSaldo = custo > saldo;
 
-            // Escurece o card se o jogador não tem fichas suficientes (opcional)
+            // Escurece o desenho se o jogador não tem fichas suficientes
             if (semSaldo) {
-                sf::RectangleShape escuro(rect.size);
-                escuro.setPosition(rect.position);
+                sf::RectangleShape escuro({w, h});
+                escuro.setPosition({x, y});
                 escuro.setFillColor(sf::Color(0, 0, 0, 140));
                 janela.draw(escuro);
             }
 
-            sf::Text txtCusto(m_fonte, std::to_string(custo), 14);
-            txtCusto.setFillColor(semSaldo ? sf::Color(255, 90, 90) : sf::Color(255, 225, 90));
-            txtCusto.setOutlineColor(sf::Color::Black);
-            txtCusto.setOutlineThickness(1.5f);
-            txtCusto.setPosition({rect.position.x + 4.f, rect.position.y + 22.f});
-            janela.draw(txtCusto);
+            const std::string texto = std::to_string(custo);
+            sf::Text medida(m_fonteNumeros, texto, tamCusto);
+            const float larguraTotal = tamFicha + espacoFicha + medida.getLocalBounds().size.x;
+            const float inicio = x + (w - larguraTotal) / 2.f;
+            const float yLinha = y + h - 14.f * s;
+
+            desenharImagem(janela, "ficha.ru.png", inicio + tamFicha / 2.f, yLinha, tamFicha);
+            escreverNumero(janela, m_fonteNumeros, texto, tamCusto, inicio + tamFicha + espacoFicha, yLinha,
+                           semSaldo ? sf::Color(255, 100, 100) : sf::Color(255, 225, 90));
         }
     }
+
+    janela.setView(viewJogo); // volta para a view do jogo
 }
 
 int Interface::custoDoDefensor(const std::string& id) {
