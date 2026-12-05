@@ -2,7 +2,6 @@
 #define INTERFACE_H
 
 #include <SFML/Graphics.hpp>
-#include <map>
 #include <string>
 #include <vector>
 #include <cstdint>
@@ -10,8 +9,12 @@
 #include "mapa.h"
 #include "ImagemNaoEncontradaException.h"
 
+#include "core/hud/EstiloHud.h"
+#include "core/hud/HudStatus.h"
+#include "core/hud/HudCards.h"
+#include "core/hud/HudBotoes.h"
+
 class Tabuleiro; // da logica do jogo (src/Tabuleiro.h)
-class Partida;   // controla a partida
 
 // Desenha as imagens do jogo sobre o mapa
 class Interface
@@ -25,16 +28,7 @@ public:
     // Teste 3: desenha defensores, inimigos e projeteis do Tabuleiro
     void desenharTabuleiro(sf::RenderWindow &janela, const Tabuleiro &tabuleiro);
 
-    void desenharHUD(sf::RenderWindow &janela, Partida &partida);
-
     static inline const std::string DIR_FONTES = "assets/fontes/";
-
-    void desenharCardsHUD(sf::RenderWindow &janela, const std::vector<std::string> &disponiveis, const std::string &selecionado, int saldo);
-
-    // Retorna true se clicou em algum card e atualiza 'selecionado'
-    bool selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string> &disponiveis, std::string &selecionado) const;
-
-    // Tela inicial: título e botões. 'mouse' serve para destacar o botão sob o cursor
 
     // Arrastar e soltar: desenha o defensor "preso" ao mouse (pos, em coordenadas do jogo) e pinta a
     // célula de destino: verde se dá para posicionar ('pode'), vermelha se não.
@@ -47,9 +41,13 @@ public:
                                    sf::Vector2f centro, sf::Color cor, float contorno = 3.f);
     void desenharCamadaEscura(sf::RenderWindow &janela, std::uint8_t opacidade);
 
-    // Indicador "Onda X/Y" no HUD e aviso grande no meio da tela
-    void desenharOnda(sf::RenderWindow& janela, int ondaAtual, int totalOndas);
-    void desenharAvisoOnda(sf::RenderWindow& janela, const std::string& texto);
+    // Aviso grande no meio da tela
+    void desenharAvisoOnda(sf::RenderWindow &janela, const std::string &texto);
+
+    // HUD (cada parte cuida do próprio desenho e da própria entrada)
+    HudStatus &status() { return m_status; }
+    HudCards &cards() { return m_cards; }
+    HudBotoes &botoes() { return m_botoes; }
 
 private:
     struct Personagem
@@ -62,20 +60,24 @@ private:
     const sf::Texture &textura(const std::string &arquivo);
 
     // Desenha a imagem centralizada no ponto (x, y), em pixels, ajustada ao tamanho de um tile
-    void desenharImagem(sf::RenderWindow &janela, const std::string &arquivo, float x, float y, float tamanho = Mapa::TAMANHO_TILE, std::uint8_t opacidade = 255, sf::Color cor = sf::Color::White);
-    int custoDoDefensor(const std::string &id);
-
-    std::vector<Personagem> m_personagens;
-    std::map<std::string, sf::Texture> m_texturas;
-    std::map<std::string, int> m_custos;
-
-    sf::Font m_fonte;
-    sf::Font m_fonteNumeros;
-
-    sf::FloatRect areaCard(int indice) const;
+    void desenharImagem(sf::RenderWindow &janela, const std::string &arquivo, float x, float y,
+                        float tamanho = Mapa::TAMANHO_TILE, std::uint8_t opacidade = 255,
+                        sf::Color cor = sf::Color::White);
 
     // Explosao e numero de dano quando um inimigo bate em um defensor
     void desenharDanosDosInimigos(sf::RenderWindow &janela, const Tabuleiro &tabuleiro);
+
+    // A ORDEM IMPORTA: m_estilo vem antes dos HUDs, que guardam referência a ele,
+    // e o construtor deve inicializá-los nessa mesma ordem.
+    EstiloHud m_estilo;
+    HudStatus m_status;
+    HudCards m_cards;
+    HudBotoes m_botoes;
+
+    std::vector<Personagem> m_personagens;
+
+    sf::Font m_fonte;
+    sf::Font m_fonteNumeros;
 };
 
 #endif

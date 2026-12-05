@@ -6,13 +6,9 @@
 #include <stdexcept>
 
 #include "Tabuleiro.h"
-#include "FabricaDeEntidades.h"
 #include "Defensor.h"
 #include "Inimigo.h"
 #include "Projetil.h"
-#include "ControlarPartida/Partida.h"
-#include "ControlarPartida/Economia.h"
-#include "ControlarPartida/Nucleo.h"
 
 namespace
 {
@@ -35,43 +31,6 @@ namespace
     float pixelY(int linha)
     {
         return (Mapa::LINHAS_HUD + linha + 0.5f) * Mapa::TAMANHO_TILE;
-    }
-
-    // id do defensor (como a Fase os chama) -> arquivo em assets/imagens/
-    std::string imagemDoDefensor(const std::string &id)
-    {
-        if (id == "estudante")
-            return "aluno.png";
-        if (id == "professor")
-            return "Professor.png";
-        if (id == "monitor")
-            return "Monitor.png";
-        if (id == "cozinheiro")
-            return "cozinheiro.png";
-        return "";
-    }
-
-    // Tamanho de fonte múltiplo de 8 mais próximo de 'px'
-    unsigned fonteMultiploDe8(float px)
-    {
-        return 8u * static_cast<unsigned>(std::max(1L, std::lround(px / 8.f)));
-    }
-
-    // Escreve 'texto' com a borda esquerda em x e centralizado na vertical em yCentro.
-    // Devolve a largura ocupada.
-    float escreverNumero(sf::RenderWindow &janela, const sf::Font &fonte, const std::string &texto,
-                         unsigned tamanho, float x, float yCentro, sf::Color cor, float contorno = 2.f)
-    {
-        sf::Text t(fonte, texto, tamanho);
-        t.setFillColor(cor);
-        t.setOutlineColor(sf::Color::Black);
-        t.setOutlineThickness(contorno);
-
-        sf::FloatRect caixa = t.getLocalBounds();
-        t.setOrigin({caixa.position.x, caixa.position.y + caixa.size.y / 2.f});
-        t.setPosition({x, yCentro});
-        janela.draw(t);
-        return caixa.size.x;
     }
 
     // true: barra de vida sempre aparece. false: so quando o defensor esta machucado.
@@ -113,9 +72,52 @@ namespace
         const int passos = inimigo.get_passos_desde_ataque();
         return passos < 3 ? 8.0f - passos * 3.0f : 0.0f;
     }
+
+        // Um golpe de inimigo acontecendo agora
+    struct GolpeAtivo {
+        int linha, coluna; // celula do defensor atingido
+        int passos;        // 0 = acabou de bater
+        int dano;
+    };
+
+    std::vector<GolpeAtivo> golpesAtivos(const Tabuleiro &tabuleiro)
+    {
+        std::vector<GolpeAtivo> golpes;
+        for (int l = 0; l < tabuleiro.get_linhas(); l++)
+        {
+            for (Inimigo *i : tabuleiro.get_inimigos_na_linha(l))
+            {
+                if (!i->esta_atacando() || i->get_ataques_realizados() == 0) continue;
+
+                const int passos = i->get_passos_desde_ataque();
+                if (passos >= DURACAO_GOLPE) continue;
+
+                // O inimigo para encostado no defensor: o alvo esta na celula logo a frente dele
+                const int coluna = static_cast<int>(std::lround(i->get_coluna())) - 1;
+                if (coluna < 0 || coluna >= tabuleiro.get_colunas()) continue;
+
+                golpes.push_back({l, coluna, passos, i->get_dano()});
+            }
+        }
+        return golpes;
+    }
+
+    // 0 = defensor normal, 1 = vermelho total
+    float intensidadeDoGolpe(const std::vector<GolpeAtivo> &golpes, int linha, int coluna)
+    {
+        float f = 0.0f;
+        for (const GolpeAtivo &g : golpes)
+            if (g.linha == linha && g.coluna == coluna)
+                f = std::max(f, 1.0f - g.passos / static_cast<float>(DURACAO_GOLPE));
+        return f;
+    }
 }
 
 Interface::Interface()
+    : m_estilo(Mapa::DIR_IMAGENS, DIR_FONTES),
+      m_status(m_estilo),
+      m_cards(m_estilo),
+      m_botoes(m_estilo)
 {
     // Defensores (linha 7)
     m_personagens.push_back({"aluno.png", 7, 6});
@@ -156,19 +158,7 @@ Interface::Interface()
 
 const sf::Texture &Interface::textura(const std::string &arquivo)
 {
-    auto it = m_texturas.find(arquivo);
-    if (it != m_texturas.end())
-        return it->second;
-
-    const std::string caminho = Mapa::DIR_IMAGENS + arquivo;
-    sf::Texture tex;
-    if (!tex.loadFromFile(caminho))
-    {
-        throw ImagemNaoEncontradaException(caminho);
-    }
-    tex.setSmooth(false); // pixel art
-    std::cout << "[OK] " << arquivo << " carregada com sucesso!" << std::endl;
-    return m_texturas.emplace(arquivo, std::move(tex)).first->second;
+    return m_estilo.textura(arquivo);
 }
 
 void Interface::desenharImagem(sf::RenderWindow &janela, const std::string &arquivo, float x, float y, float tamanho, std::uint8_t opacidade, sf::Color cor)
@@ -207,7 +197,7 @@ void Interface::desenharArrasto(sf::RenderWindow &janela, const std::string &id,
     }
 
     // Defensor semitransparente seguindo o mouse
-    const std::string arquivo = imagemDoDefensor(id);
+    const std::string arquivo = HudCards::imagemDoDefensor(id);
     if (!arquivo.empty())
     {
         desenharImagem(janela, arquivo, pos.x, pos.y, Mapa::TAMANHO_TILE, 180);
@@ -224,34 +214,18 @@ void Interface::desenhar(sf::RenderWindow &janela)
 
 void Interface::desenharTabuleiro(sf::RenderWindow &janela, const Tabuleiro &tabuleiro)
 {
+    // Golpes de inimigos acontecendo agora (para o defensor atingido ficar vermelho)
+    const std::vector<GolpeAtivo> golpes = golpesAtivos(tabuleiro);
+
     for (int l = 0; l < tabuleiro.get_linhas(); l++)
     {
-        // Quais defensores acabaram de apanhar nesta linha (0 = normal, 1 = vermelho total)
-        std::vector<float> golpe(tabuleiro.get_colunas(), 0.0f);
-        for (Inimigo *i : tabuleiro.get_inimigos_na_linha(l))
-        {
-            if (!i->esta_atacando() || i->get_ataques_realizados() == 0)
-                continue;
-
-            const int passos = i->get_passos_desde_ataque(); // 0 = acabou de bater
-            if (passos >= DURACAO_GOLPE)
-                continue;
-
-            // O inimigo para encostado no defensor: o alvo esta na celula logo a frente dele
-            const int alvo = static_cast<int>(std::lround(i->get_coluna())) - 1;
-            if (alvo < 0 || alvo >= tabuleiro.get_colunas())
-                continue;
-
-            golpe[alvo] = std::max(golpe[alvo], 1.0f - passos / static_cast<float>(DURACAO_GOLPE));
-        }
-
         // Defensores: um por celula (ficam vermelhos quando acabam de apanhar)
         for (int c = 0; c < tabuleiro.get_colunas(); c++)
         {
             Defensor *d = tabuleiro.get_defensor(l, c);
             if (d)
             {
-                const auto tom = static_cast<std::uint8_t>(255 - 190 * golpe[c]); // 255 normal -> 65 bem vermelho
+                const auto tom = static_cast<std::uint8_t>(255 - 190 * intensidadeDoGolpe(golpes, l, c)); // 255 normal -> 65 bem vermelho
                 desenharImagem(janela, IMAGEM_DO_PERSONAGEM.at(d->get_nome()),
                                pixelX(c), pixelY(l), Mapa::TAMANHO_TILE, 255,
                                sf::Color(255, tom, tom));
@@ -303,239 +277,31 @@ void Interface::desenharTabuleiro(sf::RenderWindow &janela, const Tabuleiro &tab
         }
     }
 
-    // Explosao e dano quando um inimigo bate em um defensor
+    // Numero de dano quando um inimigo bate em um defensor
     desenharDanosDosInimigos(janela, tabuleiro);
 }
 
 void Interface::desenharDanosDosInimigos(sf::RenderWindow &janela, const Tabuleiro &tabuleiro)
 {
-    for (int l = 0; l < tabuleiro.get_linhas(); l++)
+    for (const GolpeAtivo &g : golpesAtivos(tabuleiro))
     {
-        for (Inimigo *inimigo : tabuleiro.get_inimigos_na_linha(l))
-        {
-            if (!inimigo->esta_atacando() || inimigo->get_ataques_realizados() == 0)
-                continue;
+        const float prog = (g.passos + 1) / static_cast<float>(DURACAO_GOLPE); // 0..1 durante o efeito
+        const std::uint8_t opacidade = static_cast<std::uint8_t>(255 * (1.0f - prog * prog));
 
-            const int passos = inimigo->get_passos_desde_ataque(); // 0 = acabou de bater
-            if (passos >= DURACAO_GOLPE)
-                continue;
+        const float x = std::round(pixelX(g.coluna));
+        const float y = std::round(pixelY(g.linha));
 
-            const float prog = (passos + 1) / static_cast<float>(DURACAO_GOLPE); // 0..1 durante o efeito
-            const std::uint8_t opacidade = static_cast<std::uint8_t>(255 * (1.0f - prog * prog));
+        // Dano subindo e sumindo sobre o defensor
+        sf::Text numero(m_fonteNumeros, "-" + std::to_string(g.dano), 16);
+        numero.setFillColor(sf::Color(255, 80, 80, opacidade));
+        numero.setOutlineColor(sf::Color(0, 0, 0, opacidade));
+        numero.setOutlineThickness(2.0f);
 
-            // O defensor atingido esta na celula logo a frente do inimigo (ele para encostado nele)
-            const int colunaAlvo = static_cast<int>(std::lround(inimigo->get_coluna())) - 1;
-            const float xAlvo = std::round(pixelX(colunaAlvo));
-            const float y = std::round(pixelY(l));
-
-            // Dano subindo e sumindo sobre o defensor
-            sf::Text numero(m_fonteNumeros, "-" + std::to_string(inimigo->get_dano()), 16);
-            numero.setFillColor(sf::Color(255, 80, 80, opacidade));
-            numero.setOutlineColor(sf::Color(0, 0, 0, opacidade));
-            numero.setOutlineThickness(2.0f);
-
-            const sf::FloatRect caixa = numero.getLocalBounds();
-            numero.setOrigin({caixa.position.x + caixa.size.x / 2.0f, caixa.position.y + caixa.size.y / 2.0f});
-            numero.setPosition({xAlvo, std::round(y - 22.0f - prog * 14.0f)});
-            janela.draw(numero);
-        }
+        const sf::FloatRect caixa = numero.getLocalBounds();
+        numero.setOrigin({caixa.position.x + caixa.size.x / 2.0f, caixa.position.y + caixa.size.y / 2.0f});
+        numero.setPosition({x, std::round(y - 22.0f - prog * 14.0f)});
+        janela.draw(numero);
     }
-}
-
-void Interface::desenharHUD(sf::RenderWindow &janela, Partida &partida)
-{
-    // O jogo é desenhado numa view de 800x600 esticada para a janela. O HUD usa os pixels reais
-    // da janela: o texto não é esticado e fica nítido em qualquer tamanho de janela.
-    const sf::View viewJogo = janela.getView();
-    const float s = janela.getSize().x / viewJogo.getSize().x; // escala jogo -> janela (ex.: 1,5)
-    janela.setView(janela.getDefaultView());
-
-    const float hudY = 14.f * s;
-    const float hudAltura = 52.f * s;
-    const float centroY = hudY + hudAltura / 2.f;
-
-    const float margem = 8.f * s;    // espaço interno da caixa
-    const float tamIcone = 40.f * s; // ícone cabe dentro da caixa
-    const float espaco = 8.f * s;    // entre o ícone e o número
-    const unsigned tamTexto = fonteMultiploDe8(21.f * s);
-
-    // Caixa que se ajusta ao texto: [ícone] [número]. Devolve a coordenada x do fim da caixa.
-    auto desenharIndicador = [&](float x, const std::string &icone, const std::string &texto,
-                                 sf::Color cor) -> float
-    {
-        sf::Text medida(m_fonteNumeros, texto, tamTexto);
-        const float largura = margem + tamIcone + espaco + medida.getLocalBounds().size.x + margem;
-
-        sf::RectangleShape fundo({largura, hudAltura});
-        fundo.setPosition({x, hudY});
-        fundo.setFillColor(sf::Color(0, 0, 0, 170));
-        fundo.setOutlineColor(sf::Color(255, 255, 255, 90));
-        fundo.setOutlineThickness(1.f);
-        janela.draw(fundo);
-
-        desenharImagem(janela, icone, x + margem + tamIcone / 2.f, centroY, tamIcone);
-        escreverNumero(janela, m_fonteNumeros, texto, tamTexto,
-                       x + margem + tamIcone + espaco, centroY, cor);
-        return x + largura;
-    };
-
-    // 1. Saldo (Fichas do RU)
-    float fim = desenharIndicador(10.f * s, "ficha.ru.png",
-                                  std::to_string(partida.getEconomia().getSaldo()),
-                                  sf::Color(255, 225, 90));
-
-    // 2. Vida do Núcleo (fica vermelha quando está em perigo)
-    const int vidaAtual = partida.getNucleo().getVidaAtual();
-    const int vidaMax = partida.getNucleo().getVidaMaxima();
-    sf::Color corVida = (vidaAtual <= vidaMax * 0.3f) ? sf::Color(255, 90, 90) : sf::Color::White;
-
-    desenharIndicador(fim + 10.f * s, "nucleo.png",
-                      std::to_string(vidaAtual) + "/" + std::to_string(vidaMax), corVida);
-
-    janela.setView(viewJogo); // volta para a view do jogo
-}
-
-// Área do card em coordenadas do JOGO (800x600): é a que o clique do mouse usa
-sf::FloatRect Interface::areaCard(int indice) const
-{
-    const float inicioX = 330.f; // Depois das caixas de saldo e vida, sem sobrepor
-    const float topoY = 4.f;
-    const float largura = 72.f;
-    const float altura = 72.f; // desenho em cima, [ficha] custo embaixo
-    const float espaco = 6.f;  // 4 cards terminam em x=636: não cobrem as pilastras (x>=681)
-
-    float x = inicioX + indice * (largura + espaco);
-    return sf::FloatRect({x, topoY}, {largura, altura});
-}
-
-void Interface::desenharCardsHUD(sf::RenderWindow &janela, const std::vector<std::string> &disponiveis, const std::string &selecionado, int saldo)
-{
-    auto imagemDoDefensor = [](const std::string &id) -> std::string
-    {
-        if (id == "estudante")
-            return "aluno.png";
-        if (id == "professor")
-            return "Professor.png";
-        if (id == "monitor")
-            return "Monitor.png";
-        if (id == "cozinheiro")
-            return "cozinheiro.png";
-        return "";
-    };
-
-    // Mesmo esquema do HUD: desenha nos pixels reais da janela
-    const sf::View viewJogo = janela.getView();
-    const float s = janela.getSize().x / viewJogo.getSize().x;
-    janela.setView(janela.getDefaultView());
-
-    const unsigned tamTecla = fonteMultiploDe8(11.f * s);
-    const unsigned tamCusto = fonteMultiploDe8(16.f * s);
-    const float tamFicha = 24.f * s;
-    const float espacoFicha = 6.f * s;
-
-    int total = std::min(4, static_cast<int>(disponiveis.size()));
-    for (int i = 0; i < total; ++i)
-    {
-        const std::string &id = disponiveis[i];
-
-        // areaCard está em coordenadas do jogo; aqui converte para pixels da janela
-        const sf::FloatRect jogo = areaCard(i);
-        const float x = jogo.position.x * s;
-        const float y = jogo.position.y * s;
-        const float w = jogo.size.x * s;
-        const float h = jogo.size.y * s;
-
-        sf::RectangleShape card({w, h});
-        card.setPosition({x, y});
-        card.setFillColor(sf::Color(0, 0, 0, 165));
-
-        if (id == selecionado)
-        {
-            card.setOutlineColor(sf::Color(255, 220, 60));
-            card.setOutlineThickness(3.f);
-        }
-        else
-        {
-            card.setOutlineColor(sf::Color(255, 255, 255, 70));
-            card.setOutlineThickness(1.f);
-        }
-        janela.draw(card);
-
-        // Número da tecla de atalho (canto superior esquerdo)
-        escreverNumero(janela, m_fonteNumeros, std::to_string(i + 1), tamTecla,
-                       x + 6.f * s, y + 14.f * s, sf::Color(230, 230, 230));
-
-        // Desenho do defensor
-        std::string arquivo = imagemDoDefensor(id);
-        if (!arquivo.empty())
-        {
-            desenharImagem(janela, arquivo, x + w / 2.f + 10.f * s, y + 24.f * s, 40.f * s);
-        }
-
-        // Custo: [ficha] número, centralizado no pé do card
-        const int custo = custoDoDefensor(id);
-        if (custo >= 0)
-        {
-            const bool semSaldo = custo > saldo;
-
-            // Escurece o desenho se o jogador não tem fichas suficientes
-            if (semSaldo)
-            {
-                sf::RectangleShape escuro({w, h});
-                escuro.setPosition({x, y});
-                escuro.setFillColor(sf::Color(0, 0, 0, 140));
-                janela.draw(escuro);
-            }
-
-            const std::string texto = std::to_string(custo);
-            sf::Text medida(m_fonteNumeros, texto, tamCusto);
-            const float larguraTotal = tamFicha + espacoFicha + medida.getLocalBounds().size.x;
-            const float inicio = x + (w - larguraTotal) / 2.f;
-            const float yLinha = y + h - 14.f * s;
-
-            desenharImagem(janela, "ficha.ru.png", inicio + tamFicha / 2.f, yLinha, tamFicha);
-            escreverNumero(janela, m_fonteNumeros, texto, tamCusto, inicio + tamFicha + espacoFicha, yLinha,
-                           semSaldo ? sf::Color(255, 100, 100) : sf::Color(255, 225, 90));
-        }
-    }
-
-    janela.setView(viewJogo); // volta para a view do jogo
-}
-
-int Interface::custoDoDefensor(const std::string &id)
-{
-    auto it = m_custos.find(id);
-    if (it != m_custos.end())
-        return it->second;
-
-    int custo = -1;
-    try
-    {
-        Defensor *d = FabricaDeEntidades::criar_defensor(id); // so para ler o custo
-        custo = d->get_custo();
-        delete d;
-    }
-    catch (const std::exception &)
-    {
-        // id desconhecido: o card fica sem custo
-    }
-    m_custos[id] = custo;
-    return custo;
-}
-
-bool Interface::selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string> &disponiveis, std::string &selecionado) const
-{
-    int total = std::min(4, static_cast<int>(disponiveis.size()));
-    for (int i = 0; i < total; ++i)
-    {
-        if (areaCard(i).contains(pos))
-        {
-            selecionado = disponiveis[i];
-            std::cout << "[HUD] selecionado: " << selecionado << "\n";
-            return true;
-        }
-    }
-    return false;
 }
 
 void Interface::desenharBotao(sf::RenderWindow &janela, sf::FloatRect area,
@@ -574,33 +340,17 @@ void Interface::desenharTextoCentralizado(sf::RenderWindow &janela, const std::s
 
 void Interface::desenharCamadaEscura(sf::RenderWindow &janela, std::uint8_t opacidade)
 {
-    sf::RectangleShape escuro({800.f, 600.f});
+    sf::RectangleShape escuro({Mapa::LARGURA_JOGO, Mapa::ALTURA_JOGO});
     escuro.setFillColor(sf::Color(0, 0, 0, opacidade));
     janela.draw(escuro);
 }
 
-void Interface::desenharOnda(sf::RenderWindow& janela, int ondaAtual, int totalOndas) {
-    const float largura = 110.f;                 // era 190
-    const float x = 800.f - largura - 10.f;      // encostada no canto direito, com 10px de folga
-
-    sf::RectangleShape fundo({largura, 38.f});
-    fundo.setPosition({x, 12.f});
-    fundo.setFillColor(sf::Color(0, 0, 0, 160));
-    fundo.setOutlineColor(sf::Color(255, 255, 255, 60));
-    fundo.setOutlineThickness(1.f);
-    janela.draw(fundo);
-
-    desenharTextoCentralizado(janela,
-                              "Onda " + std::to_string(ondaAtual) + "/" + std::to_string(totalOndas),
-                              18, {x + largura / 2.f, 31.f}, sf::Color::White, 2.f);
-}
-
 void Interface::desenharAvisoOnda(sf::RenderWindow &janela, const std::string &texto)
 {
-    sf::RectangleShape faixa({800.f, 70.f});
+    sf::RectangleShape faixa({Mapa::LARGURA_JOGO, 70.f});
     faixa.setPosition({0.f, 265.f});
     faixa.setFillColor(sf::Color(0, 0, 0, 140));
     janela.draw(faixa);
 
-    desenharTextoCentralizado(janela, texto, 40, {400.f, 300.f}, sf::Color(255, 225, 90), 3.f);
+    desenharTextoCentralizado(janela, texto, 40, {Mapa::LARGURA_JOGO / 2.f, Mapa::ALTURA_JOGO / 2.f}, sf::Color(255, 225, 90), 3.f);
 }
