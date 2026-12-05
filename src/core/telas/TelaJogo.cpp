@@ -202,7 +202,7 @@ void TelaJogo::executarAcao(AcaoHud acao) {
         m_gerenciador.reiniciarPartida(); // alterar (pedir confirmação)
         break;
     case AcaoHud::Sair:
-        m_gerenciador.mudarEstado(Estado::Menu); // alterar (pedir confirmação)
+        m_gerenciador.mudarEstado(Estado::Inicial); // alterar (pedir confirmação)
         break;
     default:
         break;

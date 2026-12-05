@@ -32,6 +32,6 @@ void TelaDerrota::tratarClique(sf::Vector2f pos) {
     if(m_jogarDeNovo.area.contains(pos)){
         m_gerenciador.reiniciarPartida();
     } else if(m_menu.area.contains(pos)){
-        m_gerenciador.mudarEstado(Estado::Menu);
+        m_gerenciador.mudarEstado(Estado::Inicial);
     }
 }

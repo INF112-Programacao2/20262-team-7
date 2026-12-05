@@ -39,6 +39,6 @@ void TelaVitoria::tratarClique(sf::Vector2f pos)
     }
     else if (m_menu.area.contains(pos))
     {
-        m_gerenciador.mudarEstado(Estado::Menu);
+        m_gerenciador.mudarEstado(Estado::Inicial);
     }
 }
