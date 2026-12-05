@@ -23,7 +23,12 @@ Jogo no estilo *tower defense*, semelhante a *Plants vs. Zombies*, com temática
   - [Modos de operação](#️-modos-de-operação)
 - [Estrutura do repositório](#-estrutura-do-repositório)
 - [Tecnologias](#️-tecnologias)
+- [Status do projeto](#-status-do-projeto)
 - [Como compilar e executar](#-como-compilar-e-executar)
+  - [Requisitos](#requisitos)
+  - [Executar o jogo](#executar-o-jogo)
+  - [Controles](#controles)
+  - [Testes](#testes)
 
 ---
 
@@ -63,13 +68,28 @@ Os defensores representam figuras da vida universitária e os inimigos represent
 
 ## 📂 Estrutura do repositório
 
-> ⚠️ *A ser atualizada conforme o andamento do projeto*
-
 ```text
 20262-team-7/
-├── docs/          # User Stories e Cartões CRC          
+├── assets/                  # imagens e fontes do jogo
+├── docs/                    # User Stories e Cartões CRC
+├── include/core/            # cabeçalhos da interface (Aplicacao, mapa, HUD, telas)
+├── src/
+│   ├── main.cpp             # ponto de entrada do jogo (make IniciarPartida)
+│   ├── ControlarPartida/    # Partida, Fase, GerenciadorDeOndas, Economia, Nucleo e estados
+│   ├── core/                # interface gráfica em SFML: janela, mapa, HUD e telas
+│   └── *.cpp / *.h          # defensores, inimigos, projéteis, Tabuleiro e FabricaDeEntidades
+├── testes/
+│   ├── backend/             # testes das regras do jogo, sem interface (veja o readme da pasta)
+│   ├── interface/           # testes da interface, executados com make TESTE=n
+│   └── testes_desatualizados/   # testes antigos, mantidos só como histórico
+├── Makefile
 └── README.md
 ```
+
+**Como as partes se conectam:** a `main` cria uma `Fase` (tabuleiro, saldo, núcleo e ondas) e uma
+`Partida`, que controla o estado do jogo (não iniciada, em andamento, pausada, vitória ou derrota)
+e a cada passo de 0,1 s avança os inimigos, defensores e projéteis. A `Aplicacao` (SFML) desenha
+a partida e repassa o mouse e o teclado para ela.
 
 ---
 
@@ -77,9 +97,9 @@ Os defensores representam figuras da vida universitária e os inimigos represent
 
 | Categoria | Ferramenta |
 |-----------|------------|
-| Linguagem | C++ |
+| Linguagem | C++17 |
 | Interface gráfica | SFML |
-| Build | a definir |
+| Build | Make + g++ |
 | Controle de versão | Git / GitHub |
 
 ---
@@ -100,9 +120,53 @@ Os defensores representam figuras da vida universitária e os inimigos represent
 
 ---
 
+## 📊 Status do projeto
+
+| Parte | Situação |
+|-------|----------|
+| Entidades (defensores, inimigos, projéteis), Tabuleiro e fábrica | Implementado |
+| Controle da partida (Partida, Fase, ondas, economia, núcleo, estados) | Implementado |
+| Interface gráfica (menu, jogo, pausa, vitória, derrota e HUD) | Implementado |
+| Modo headless (leitura de arquivo, execução em lote e relatório) | Em andamento |
+| Catálogo com várias fases | Em andamento (hoje há uma fase, definida em `src/main.cpp`) |
+
+---
+
 ## 🚀 Como compilar e executar
 
-> ⚠️ *A ser adicionado conforme o andamento do projeto*
+### Requisitos
+
+- `g++` com suporte a C++17 e `make`
+- **SFML 3** (o código usa a API da SFML 3; a versão 2.x não compila)
+  - Windows (MSYS2): instale o pacote `sfml` do ambiente que você usa, por exemplo
+    `pacman -S mingw-w64-ucrt-x86_64-sfml`
+  - Linux: o pacote da sua distribuição precisa ser da versão 3; se for a 2.x, compile a SFML 3 pelo código-fonte
+
+### Executar o jogo
+
+Na **raiz do projeto** (onde ficam o `Makefile` e a pasta `assets/`):
+
+```bash
+make IniciarPartida
+```
+
+Isso compila tudo na pasta `build/` e abre o jogo. Para apagar os arquivos compilados: `make clean`.
+
+> Se aparecer `No targets specified and no makefile found`, o terminal não está na raiz do projeto.
+> Se as imagens não forem encontradas, também é sinal de que o programa não foi executado a partir da raiz.
+
+### Controles
+
+- **Menu:** `Enter` inicia a partida.
+- **Durante o jogo:** o mouse escolhe e posiciona os defensores (cartas no topo da tela);
+  `Esc` ou `Espaço` pausam, e os botões do HUD pausam, reiniciam ou saem.
+- **Pausa:** `Esc`, `P` ou `Espaço` retomam.
+
+### Testes
+
+- **Interface** (abre uma janela): `make TESTE=6` roda o teste 6, com 3 ondas. O número vai de 1 a 6.
+- **Regras do jogo (backend)**, sem janela: os comandos de compilação ficam em
+  [`testes/backend/readme.md`](testes/backend/readme.md) e são executados a partir da pasta `testes/backend`.
 
 ---
 
