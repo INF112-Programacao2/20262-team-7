@@ -128,7 +128,7 @@ a partida e repassa o mouse e o teclado para ela.
 | Controle da partida (Partida, Fase, ondas, economia, núcleo, estados) | Implementado |
 | Interface gráfica (menu, jogo, pausa, vitória, derrota e HUD) | Implementado |
 | Modo headless (leitura de arquivo, execução em lote e relatório) | Em andamento |
-| Catálogo com várias fases | Em andamento (hoje há uma fase, definida em `src/main.cpp`) |
+
 
 ---
 
