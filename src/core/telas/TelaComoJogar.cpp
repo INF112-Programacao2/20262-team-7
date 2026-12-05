@@ -28,8 +28,7 @@ namespace {
 
 TelaComoJogar::TelaComoJogar(GerenciadorDeTelas& gerenciador, Interface& interface)
     : Tela(gerenciador, interface),
-        m_voltar{sf::FloatRect({300.f, 510.f}, {200.f, 56.f}), "Voltar"} {}
-
+        m_continuar{sf::FloatRect({300.f, 510.f}, {200.f, 56.f}), "Enter"} {}
 
 bool TelaComoJogar::desenhaJogoAoFundo() const {
     const Estado origem = m_gerenciador.getOrigemComoJogar();
@@ -50,20 +49,21 @@ void TelaComoJogar::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse) {
         y += 34.f;
     }
 
-    m_interface.desenharBotao(janela, m_voltar.area, m_voltar.texto, m_voltar.area.contains(mouse));
+    m_interface.desenharBotao(janela, m_continuar.area, m_continuar.texto, m_continuar.area.contains(mouse));
 }
 
 void TelaComoJogar::tratarClique(sf::Vector2f pos) {
-    if (m_voltar.area.contains(pos)) {
-        m_gerenciador.voltarDoComoJogar();
+    if (m_continuar.area.contains(pos)) {
+        m_gerenciador.continuarDoComoJogar();
     }
 }
 
 void TelaComoJogar::tratarTecla(sf::Keyboard::Key tecla) {
-    if (tecla == sf::Keyboard::Key::Escape ||
-        tecla == sf::Keyboard::Key::Backspace ||
-        tecla == sf::Keyboard::Key::Enter ||
-        tecla == sf::Keyboard::Key::H) {      // H abre e H fecha
-        m_gerenciador.voltarDoComoJogar();
+    if (tecla == sf::Keyboard::Key::Enter) {
+        m_gerenciador.continuarDoComoJogar();   // Enter: começa o jogo ou volta ao estado dele
+    } else if (tecla == sf::Keyboard::Key::Escape ||
+               tecla == sf::Keyboard::Key::Backspace ||
+               tecla == sf::Keyboard::Key::H) {
+        m_gerenciador.voltarDoComoJogar();      // volta para a tela de onde veio
     }
 }
