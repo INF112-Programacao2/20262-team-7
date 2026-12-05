@@ -3,6 +3,7 @@
 #include "Inimigo.h"
 
 // Inimigo chefe: lento e muito resistente.
+// Além dos próprios valores, só redefine eh_chefe() para retornar true.
 class Reprovacao : public Inimigo {
 public:
   Reprovacao(int _linha, double _coluna);
