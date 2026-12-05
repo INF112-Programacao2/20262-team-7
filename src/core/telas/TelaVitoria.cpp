@@ -35,6 +35,7 @@ void TelaVitoria::tratarClique(sf::Vector2f pos)
 {
     if (m_jogarDeNovo.area.contains(pos))
     {
+        m_gerenciador.reiniciarPartida();
     }
     else if (m_menu.area.contains(pos))
     {

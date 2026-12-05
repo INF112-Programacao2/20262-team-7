@@ -41,25 +41,38 @@ void GerenciadorDeTelas::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse){
 
 
 // Muda a tela atual para a tela correspondente ao estado 'novo'
-void GerenciadorDeTelas::mudarEstado(Estado novo){
+void GerenciadorDeTelas::mudarEstado(Estado novo) {
     Partida* partida = getPartida();
     if (!partida) return;
 
-    if(m_estado == Estado::Menu && novo == Estado::Jogando){
+    if (m_estado == Estado::Menu && novo == Estado::Jogando) {
         partida->iniciarPartida();
         partida->retomarPartida();
-    } else if(m_estado == Estado::Pausado && novo == Estado::Jogando){
-        partida->retomarPartida();
-    } else if(novo==Estado::Pausado){
-        partida->pausarPartida();
+    } else if (m_estado == Estado::Pausado && novo == Estado::Jogando) {
+        partida->retomarPartida();   // volta do pause
+    } else if (novo == Estado::Pausado) {
+        partida->pausarPartida();    // congela a partida
     }
 
-    telaAtual().aoSair();
-    if(novo==Estado::Menu){
+    telaAtual().aoSair();            // a tela que está saindo se arruma
+
+    if (novo == Estado::Menu) {
+        partida->reiniciarPartida(); // sair para o menu abandona a partida: a próxima começa do zero
         m_telas.at(Estado::Jogando)->resetar();
     }
 
-    m_estado=novo;
+    m_estado = novo;
+}
+
+void GerenciadorDeTelas::reiniciarPartida() {
+    Partida* partida = getPartida();
+    if (!partida) return;
+
+    telaAtual().aoSair();
+    partida->reiniciarPartida();     // tabuleiro vazio, saldo, núcleo e ondas do começo
+    partida->iniciarPartida();       // e já começa a jogar
+    m_telas.at(Estado::Jogando)->resetar();
+    m_estado = Estado::Jogando;
 }
 
 // Retorna a partida atual, se houver, ou nullptr caso contrário

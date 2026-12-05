@@ -26,6 +26,7 @@ class GerenciadorDeTelas {
 
         void mudarEstado(Estado novo); // muda a tela atual para a tela correspondente ao estado 'novo'
         Estado getEstado() const { return m_estado; };
+        void reiniciarPartida();         // começa uma partida nova do zero e já volta a jogar
         
         // Retorna a partida atual, se houver, ou nullptr caso contrário
         Partida* getPartida() const;
