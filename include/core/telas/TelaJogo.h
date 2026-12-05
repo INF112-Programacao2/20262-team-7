@@ -17,7 +17,7 @@ class TelaJogo : public Tela {
         void tratarMouseMovido(sf::Vector2f pos) override { m_posMouse = pos; }
 
         void aoSair() override { m_arrastando = false; } // cancela o arrasto se sair da tela
-        void resetar() override { m_selecionado.clear(); m_arrastando = false; m_ultimaOnda = 0; m_tempoAvisoOnda = 0.f; }
+        void resetar() override { m_selecionado.clear(); m_arrastando = false; m_ultimaOnda = 0; m_tempoAvisoOnda = 0.f; m_acumulador = 0.0f; }
 
     private:
         static constexpr float PASSO_DE_TEMPO = 0.1f; // mesmo valor do passo da Partida (1 ciclo = 0,1 s)
