@@ -51,9 +51,9 @@ void GerenciadorDeTelas::mudarEstado(Estado novo) {
         partida->iniciarPartida();
         partida->retomarPartida();
     } else if ((m_estado == Estado::Pausado || m_estado == Estado::ComoJogar) && novo == Estado::Jogando) {
-        partida->retomarPartida();   // volta do pause ou da tela Como jogar
-    } else if (novo == Estado::Pausado || (novo == Estado::ComoJogar && m_estado == Estado::Jogando)) {
-        partida->pausarPartida();    // congela a partida
+        partida->retomarPartida();   // volta do pause ou do Como jogar
+    } else if (m_estado == Estado::Jogando && (novo == Estado::Pausado || novo == Estado::ComoJogar)) {
+        partida->pausarPartida();    // só pausa se estava rodando (se já estava pausada, não mexe)
     }
 
     // Marca de onde o jogador abriu o Como jogar, para o Voltar saber para onde ir
