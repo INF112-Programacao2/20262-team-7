@@ -6,6 +6,7 @@
 class EstudanteDeInformatica : public Defensor {
 public:
   EstudanteDeInformatica();
+  // override -> aqui ele implementa as função da superclasse, pois é um personagem proprio
   std::string get_nome() const override;
   std::string get_descricao() const override;
 

@@ -32,12 +32,17 @@ class GerenciadorDeTelas {
         Partida* getPartida() const;
         void fechar();
 
+        void voltarDoComoJogar();  // fecha a tela Como jogar e volta para a tela de onde veio
+        Estado getOrigemComoJogar() const { return m_origemComoJogar; }
+
     private:
         Tela& telaAtual();
 
         Aplicacao& m_app;
         Estado m_estado = Estado::Inicial;
         std::map<Estado, std::unique_ptr<Tela>> m_telas;
+
+        Estado m_origemComoJogar = Estado::Inicial; // de qual tela o jogador abriu o Como jogar
 };
 
 #endif

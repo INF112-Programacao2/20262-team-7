@@ -27,6 +27,8 @@ protected:
 public:
   Defensor(int _vida_maxima, int _custo, double _tempo_recarga, int _alcance, double _intervalo_acao);
   virtual ~Defensor();
+  
+  // O nome e descrição são proprios das subclasses, logo são virtuais puros
   virtual std::string get_nome() const = 0;
   virtual std::string get_descricao() const = 0;
 

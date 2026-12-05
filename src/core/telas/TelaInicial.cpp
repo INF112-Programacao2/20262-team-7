@@ -23,7 +23,7 @@ void TelaInicial::tratarClique(sf::Vector2f pos) {
     if (m_jogar.area.contains(pos)) {
         m_gerenciador.mudarEstado(Estado::Jogando);
     } else if (m_comoJogar.area.contains(pos)) {
-        // O Estado::ComoJogar entra no commit 2
+        m_gerenciador.mudarEstado(Estado::ComoJogar);
     } else if (m_sair.area.contains(pos)) {
         m_gerenciador.fechar();
     }

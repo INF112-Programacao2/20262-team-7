@@ -6,10 +6,12 @@
 #include "core/telas/TelaDerrota.h"
 #include "core/core.h"
 #include "ControlarPartida/Partida.h"
+#include "core/telas/TelaComoJogar.h"
 
 GerenciadorDeTelas::GerenciadorDeTelas(Aplicacao& app, Interface& interface)
     : m_app(app) {
     m_telas[Estado::Inicial] = std::make_unique<TelaInicial>(*this, interface);
+    m_telas[Estado::ComoJogar] = std::make_unique<TelaComoJogar>(*this, interface);
     m_telas[Estado::Jogando] = std::make_unique<TelaJogo>(*this, interface);
     m_telas[Estado::Pausado] = std::make_unique<TelaPause>(*this, interface);
     m_telas[Estado::Vitoria] = std::make_unique<TelaVitoria>(*this, interface);
@@ -48,20 +50,30 @@ void GerenciadorDeTelas::mudarEstado(Estado novo) {
     if (m_estado == Estado::Inicial && novo == Estado::Jogando) {
         partida->iniciarPartida();
         partida->retomarPartida();
-    } else if (m_estado == Estado::Pausado && novo == Estado::Jogando) {
-        partida->retomarPartida();   // volta do pause
-    } else if (novo == Estado::Pausado) {
+    } else if ((m_estado == Estado::Pausado || m_estado == Estado::ComoJogar) && novo == Estado::Jogando) {
+        partida->retomarPartida();   // volta do pause ou da tela Como jogar
+    } else if (novo == Estado::Pausado || (novo == Estado::ComoJogar && m_estado == Estado::Jogando)) {
         partida->pausarPartida();    // congela a partida
+    }
+
+    // Marca de onde o jogador abriu o Como jogar, para o Voltar saber para onde ir
+    if (novo == Estado::ComoJogar) {
+        m_origemComoJogar = m_estado;
     }
 
     telaAtual().aoSair();            // a tela que está saindo se arruma
 
-    if (novo == Estado::Inicial) {
-        partida->reiniciarPartida(); // sair para a tela inicial abandona a partida: a próxima começa do zero
+    if (novo == Estado::Inicial && m_estado != Estado::ComoJogar) {
+        partida->reiniciarPartida(); // sair do jogo para a tela inicial abandona a partida
         m_telas.at(Estado::Jogando)->resetar();
     }
 
     m_estado = novo;
+}
+
+void GerenciadorDeTelas::voltarDoComoJogar() {
+    if (m_estado != Estado::ComoJogar) return;
+    mudarEstado(m_origemComoJogar);
 }
 
 void GerenciadorDeTelas::reiniciarPartida() {
