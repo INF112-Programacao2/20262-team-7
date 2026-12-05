@@ -1,6 +1,7 @@
 #ifndef TELAJOGO
 #define TELAJOGO
 #include "Tela.h"
+#include "core/hud/HudBotoes.h" 
 #include <string>
 
 // Tela do jogo (desenha o tabuleiro, os personagens, o HUD e trata os cliques)
@@ -28,7 +29,7 @@ class TelaJogo : public Tela {
         bool m_arrastando = false; // true se o jogador está arrastando um card do HUD
         sf::Vector2f m_posMouse{0.f, 0.f}; // posição do mouse (em coordenadas do jogo, 800x600)
 
-        void selecionarPorTecla(sf::Keyboard::Key tecla); // seleciona o card correspondente à tecla (1, 2, 3 ou 4)
+        void executarAcao(AcaoHud acao);
         bool celulaEm(sf::Vector2f pos, int& linha, int& coluna) const; // false se fora do tabuleiro
         bool podePosicionar(int linha, int coluna); // célula livre e saldo suficiente?
         bool posicionarSelecionado(sf::Vector2f pos); // true se posicionou o defensor
