@@ -38,7 +38,7 @@ void TelaPause::tratarClique(sf::Vector2f pos) {
     if (m_continuar.area.contains(pos)) {
         m_gerenciador.mudarEstado(Estado::Jogando);
     } else if (m_menu.area.contains(pos)) {
-        m_gerenciador.mudarEstado(Estado::Menu);
+        m_gerenciador.mudarEstado(Estado::Inicial);
     }
 }
 

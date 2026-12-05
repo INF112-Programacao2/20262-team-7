@@ -1,5 +1,5 @@
 #include "core/telas/GerenciadorDeTelas.h"
-#include "core/telas/TelaMenu.h"
+#include "core/telas/TelaInicial.h"
 #include "core/telas/TelaJogo.h"
 #include "core/telas/TelaPause.h"
 #include "core/telas/TelaVitoria.h"
@@ -9,7 +9,7 @@
 
 GerenciadorDeTelas::GerenciadorDeTelas(Aplicacao& app, Interface& interface)
     : m_app(app) {
-    m_telas[Estado::Menu]    = std::make_unique<TelaMenu>(*this, interface);
+    m_telas[Estado::Inicial] = std::make_unique<TelaInicial>(*this, interface);
     m_telas[Estado::Jogando] = std::make_unique<TelaJogo>(*this, interface);
     m_telas[Estado::Pausado] = std::make_unique<TelaPause>(*this, interface);
     m_telas[Estado::Vitoria] = std::make_unique<TelaVitoria>(*this, interface);
@@ -45,7 +45,7 @@ void GerenciadorDeTelas::mudarEstado(Estado novo) {
     Partida* partida = getPartida();
     if (!partida) return;
 
-    if (m_estado == Estado::Menu && novo == Estado::Jogando) {
+    if (m_estado == Estado::Inicial && novo == Estado::Jogando) {
         partida->iniciarPartida();
         partida->retomarPartida();
     } else if (m_estado == Estado::Pausado && novo == Estado::Jogando) {
@@ -56,8 +56,8 @@ void GerenciadorDeTelas::mudarEstado(Estado novo) {
 
     telaAtual().aoSair();            // a tela que está saindo se arruma
 
-    if (novo == Estado::Menu) {
-        partida->reiniciarPartida(); // sair para o menu abandona a partida: a próxima começa do zero
+    if (novo == Estado::Inicial) {
+        partida->reiniciarPartida(); // sair para a tela inicial abandona a partida: a próxima começa do zero
         m_telas.at(Estado::Jogando)->resetar();
     }
 
