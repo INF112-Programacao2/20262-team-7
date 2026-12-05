@@ -22,7 +22,7 @@ void Projetil::detectar_colisao(Tabuleiro& tabuleiro) {
 
   for (Inimigo* inimigo : tabuleiro.get_inimigos_na_linha(linha)) {
     // Mesma posição: menos de meia coluna de distância
-    // Usar aproximacao, para não existir margem de erro
+    // Usar aproximacao, para não existir margem de erro.
     bool mesma_posicao = std::abs(inimigo->get_coluna() - coluna) < 0.5;
     if (inimigo->esta_viva() && inimigo->get_coluna() < total_colunas && mesma_posicao) {
       inimigo->receber_dano(dano);
