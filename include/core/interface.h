@@ -5,6 +5,8 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <cstdint>
+
 #include "mapa.h"
 #include "ImagemNaoEncontradaException.h"
 
@@ -51,8 +53,8 @@ private:
     const sf::Texture& textura(const std::string& arquivo);
 
     // Desenha a imagem centralizada no ponto (x, y), em pixels, ajustada ao tamanho de um tile
-    void desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y);
-
+    void desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y, float tamanho = Mapa::TAMANHO_TILE, std::uint8_t opacidade = 255);
+    
     int custoDoDefensor(const std::string& id);
 
     std::vector<Personagem> m_personagens;

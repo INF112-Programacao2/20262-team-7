@@ -80,20 +80,43 @@ const sf::Texture& Interface::textura(const std::string& arquivo) {
     return m_texturas.emplace(arquivo, std::move(tex)).first->second;
 }
 
-void Interface::desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y) {
+void Interface::desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y, float tamanho, std::uint8_t opacidade) {
     const sf::Texture& tex = textura(arquivo);
     sf::Sprite sprite(tex);
 
-    // Ajusta a imagem (32x32 ou 96x96) para caber em um tile de 40x40
+    // Ajusta a imagem (32x32 ou 96x96) para caber em 'tamanho' x 'tamanho'
     sf::Vector2u t = tex.getSize();
-    float escala = Mapa::TAMANHO_TILE / static_cast<float>(std::max(t.x, t.y));
+    float escala = tamanho / static_cast<float>(std::max(t.x, t.y));
     sprite.setScale({escala, escala});
 
     // Centraliza no ponto
     sprite.setOrigin({t.x / 2.0f, t.y / 2.0f});
     sprite.setPosition({x, y});
+    sprite.setColor(sf::Color(255, 255, 255, opacidade));
 
     janela.draw(sprite);
+}
+
+void Interface::desenharArrasto(sf::RenderWindow& janela, const std::string& id, sf::Vector2f pos,
+                                bool temCelula, int linha, int coluna, bool pode) {
+    // Célula de destino: verde se dá para posicionar, vermelha se não
+    if (temCelula) {
+        const sf::Color cor = pode ? sf::Color(80, 255, 80) : sf::Color(255, 60, 60);
+
+        sf::RectangleShape celula({Mapa::TAMANHO_TILE, Mapa::TAMANHO_TILE});
+        celula.setPosition({(Mapa::COLUNA_INICIO_JOGO + coluna) * Mapa::TAMANHO_TILE,
+                            (Mapa::LINHAS_HUD + linha) * Mapa::TAMANHO_TILE});
+        celula.setFillColor(sf::Color(cor.r, cor.g, cor.b, 90));
+        celula.setOutlineColor(sf::Color(cor.r, cor.g, cor.b, 220));
+        celula.setOutlineThickness(-2.f);
+        janela.draw(celula);
+    }
+
+    // Defensor semitransparente seguindo o mouse
+    const std::string arquivo = imagemDoDefensor(id);
+    if (!arquivo.empty()) {
+        desenharImagem(janela, arquivo, pos.x, pos.y, Mapa::TAMANHO_TILE, 180);
+    }
 }
 
 void Interface::desenhar(sf::RenderWindow& janela) {
