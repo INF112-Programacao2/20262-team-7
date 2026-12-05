@@ -43,6 +43,11 @@ public:
     bool cliqueReiniciar(sf::Vector2f pos) const;
     bool cliqueMenuPrincipal(sf::Vector2f pos) const;
 
+    // Arrastar e soltar: desenha o defensor "preso" ao mouse (pos, em coordenadas do jogo) e pinta a
+    // célula de destino: verde se dá para posicionar ('pode'), vermelha se não.
+    void desenharArrasto(sf::RenderWindow& janela, const std::string& id, sf::Vector2f pos,
+                         bool temCelula, int linha, int coluna, bool pode);
+
 private:
     struct Personagem {
         std::string imagem; // arquivo em assets/imagens/
