@@ -21,6 +21,9 @@ void GerenciadorDeOndas::prepararOnda() {
     if (_ondaAtual >= getTotalOndas())
         return;
 
+    // Passo negativo = a onda espera esse tempo antes de soltar o primeiro inimigo
+    _passoDaOnda = -_cronograma[_ondaAtual].atrasoPassos;
+
     for (const GrupoDeInimigos& grupo : _cronograma[_ondaAtual].grupos)
         for (int i = 0; i < grupo.quantidade; i++)
             _aparicoes.push_back({i * grupo.intervaloPassos, grupo.tipo});

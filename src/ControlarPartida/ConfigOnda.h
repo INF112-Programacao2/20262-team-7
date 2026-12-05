@@ -16,6 +16,7 @@ struct GrupoDeInimigos {
 // Uma onda é formada por um ou mais grupos
 struct ConfigOnda {
     std::vector<GrupoDeInimigos> grupos;
+    int atrasoPassos = 0;   // passos de espera antes da onda começar (1 passo = 0,1 s). 100 = 10 s
 };
 
 #endif // CONFIG_ONDA_H
