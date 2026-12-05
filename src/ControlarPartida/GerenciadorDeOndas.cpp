@@ -8,7 +8,7 @@
 
 GerenciadorDeOndas::GerenciadorDeOndas(const Fase& fase)
     : _cronograma(fase.getCronograma()), _linhas(fase.getLinhas()), _colunas(fase.getColunas()),
-      _ondaAtual(0), _proxima(0), _passoDaOnda(0), _gerador(fase.getSemente()), _fatorReforco(1.0)  {
+      _ondaAtual(0), _proxima(0), _passoDaOnda(0), _gerador(std::random_device()()), _fatorReforco(1.0)  {
     if (_linhas <= 0 || _colunas <= 0)
         throw std::invalid_argument("A fase precisa ter pelo menos 1 linha e 1 coluna.");
     prepararOnda();
@@ -36,8 +36,8 @@ void GerenciadorDeOndas::prepararOnda() {
 void GerenciadorDeOndas::gerarInimigos(Tabuleiro& tabuleiro) {
     while (_proxima < _aparicoes.size() && _aparicoes[_proxima].passo <= _passoDaOnda) {
         // Sorteia a linha de 0 a _linhas - 1, com a mesma chance para todas.
-        // O gerador é um membro e nunca é recriado: a sequência de linhas segue
-        // de uma onda para a outra, e só se repete numa nova partida (mesma semente).
+        // A semente vem de std::random_device, então muda a cada partida (e a cada
+        // reinício). O gerador é um membro e não é recriado entre as ondas.
         std::uniform_int_distribution<int> sorteio(0, _linhas - 1);
         int linha = sorteio(_gerador);
 

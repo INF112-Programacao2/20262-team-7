@@ -4,11 +4,10 @@
 Fase::Fase(const std::string& nome, const std::string& dificuldade,
            int linhas, int colunas, int saldoInicial, int vidaInicialNucleo,
            const std::vector<std::string>& defensoresDisponiveis,
-           const std::vector<ConfigOnda>& cronograma,
-           unsigned int semente)
+           const std::vector<ConfigOnda>& cronograma)
     : _nome(nome), _dificuldade(dificuldade), _linhas(linhas), _colunas(colunas),
       _saldoInicial(saldoInicial), _vidaInicialNucleo(vidaInicialNucleo),
-      _defensoresDisponiveis(defensoresDisponiveis), _cronograma(cronograma) {
+      _defensoresDisponiveis(defensoresDisponiveis), _cronograma(cronograma){
 }
 
 void Fase::getInfo() const {
