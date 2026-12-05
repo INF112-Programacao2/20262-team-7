@@ -1,0 +1,27 @@
+# Exemplo de arquivo do modo headless
+# Linhas começadas com # são comentários.
+ 
+FASE Exemplo media
+SALDO 200
+NUCLEO 20
+DEFENSORES estudante professor monitor cozinheiro
+ 
+# Onda 1: espera 5 s (50 passos) e solta 4 provas, uma a cada 2 s (20 passos)
+ONDA 50
+  INIMIGO prova_surpresa 4 20
+ 
+# Onda 2: provas e prazos ao mesmo tempo
+ONDA
+  INIMIGO prova_surpresa 3 15
+  INIMIGO prazo_de_entrega 3 25
+ 
+# Jogadas (linha e coluna do tabuleiro, começando em 0)
+POSICIONAR cozinheiro 4 0
+POSICIONAR estudante 0 2
+POSICIONAR estudante 2 2
+POSICIONAR estudante 4 2
+POSICIONAR estudante 6 2
+POSICIONAR estudante 8 2
+AVANCAR 100
+POSICIONAR professor 3 3
+POSICIONAR estudante 4 2     # esta vai ser recusada: célula ocupada

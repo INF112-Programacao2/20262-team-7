@@ -20,7 +20,7 @@ int main()
                              {"reprovacao", 2, 40}}};
 
         // Teste para ver se a mesma semente gera sempre as mesmas linhas de inimigos: a primeira onda só começa depois de 10 segundos (100 passos de 0,1 s)
-        onda1.atrasoPassos = 0; 
+        onda1.atrasoPassos = 50; 
 
         // Declarada antes da Aplicacao: so e apagada depois que ela fecha
          Fase fase("Teste ondas", "media", Mapa::LINHAS_JOGO, Mapa::COLUNAS_JOGO,

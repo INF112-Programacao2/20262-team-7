@@ -1,7 +1,14 @@
 #include "core/telas/GerenciadorDeTelas.h"
 #include "core/telas/TelaMenu.h"
 #include "core/interface.h"
+#include "Headless/ExecutorHeadless.h"
 #include <iostream>
+
+namespace {
+    // O modo headless le este arquivo e grava o resultado no outro
+    const std::string ARQUIVO_ENTRADA = "headless/entrada.txt";
+    const std::string ARQUIVO_SAIDA   = "headless/saida.txt";
+}
 
 TelaMenu::TelaMenu(GerenciadorDeTelas& gerenciador, Interface& interface)
     : Tela(gerenciador, interface),
@@ -21,9 +28,10 @@ void TelaMenu::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse) {
     m_interface.desenharBotao(janela, m_enter.area, m_enter.texto, m_enter.area.contains(mouse));
 
     // Aviso do modo headless (ainda não existe)
-    if (m_avisoHeadless) {
-        m_interface.desenharTextoCentralizado(janela, "Modo headless ainda nao disponivel.", 20,
-                                              {400.f, 505.f}, sf::Color(255, 90, 90), 2.f);
+        // Resultado do modo headless
+    if (!m_linhaHeadless1.empty()) {
+        m_interface.desenharTextoCentralizado(janela, m_linhaHeadless1, 26, {400.f, 505.f}, m_corHeadless, 2.f);
+        m_interface.desenharTextoCentralizado(janela, m_linhaHeadless2, 18, {400.f, 540.f}, sf::Color::White, 2.f);
     }
 }
 
@@ -31,11 +39,11 @@ void TelaMenu::escolher(int modo) {
     m_destacado = modo;
 
     if (modo == 0) {
-        m_avisoHeadless = false;
+        m_linhaHeadless1.clear();
+        m_linhaHeadless2.clear();
         m_gerenciador.mudarEstado(Estado::ComoJogar); // Interativo: vai para as instruções
     } else {
-        m_avisoHeadless = true;                       // Headless: ainda não existe
-        std::cout << "[modo] headless ainda nao implementado\n";
+        executarHeadless();                           // Headless: roda o arquivo e mostra o resultado
     }
 }
 
@@ -74,4 +82,22 @@ void TelaMenu::tratarMouseMovido(sf::Vector2f pos) {
     } else if (m_headless.area.contains(pos)) {
         m_destacado = 1;
     }
+}
+
+void TelaMenu::executarHeadless() {
+    // Le headless/entrada.txt e grava headless/saida.txt
+    const ResultadoHeadless r = ExecutorHeadless::executar(ARQUIVO_ENTRADA, ARQUIVO_SAIDA);
+
+    if (!r.ok) {
+        // Deu erro: fica nesta tela para o jogador ver o que aconteceu
+        m_linhaHeadless1 = "Erro no modo headless";
+        m_linhaHeadless2 = r.mensagem;
+        m_corHeadless = sf::Color(255, 90, 90);
+        std::cout << "[headless] ERRO: " << r.mensagem << "\n";
+        return;
+    }
+
+    // Arquivo gravado: volta para a tela inicial
+    std::cout << "[headless] " << r.resultado << " (gravado em " << ARQUIVO_SAIDA << ")\n";
+    m_gerenciador.mudarEstado(Estado::Inicial);
 }

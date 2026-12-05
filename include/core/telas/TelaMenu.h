@@ -11,7 +11,7 @@ class TelaMenu : public Tela {
         void tratarClique(sf::Vector2f pos) override;
         void tratarTecla(sf::Keyboard::Key tecla) override;
         void tratarMouseMovido(sf::Vector2f pos) override;
-        void aoSair() override { m_avisoHeadless = false; } // some o aviso ao sair da tela
+        void aoSair() override { m_linhaHeadless1.clear(); m_linhaHeadless2.clear(); } // some o resultado ao sair da tela
 
     private:
         Botao m_interativo;
@@ -19,9 +19,14 @@ class TelaMenu : public Tela {
         Botao m_enter;
 
         int m_destacado = 0;          // botão em destaque (amarelo): 0 = Interativo, 1 = Headless
-        bool m_avisoHeadless = false; // true = mostra "headless ainda nao disponivel"
+        
+        // Resultado do modo headless, mostrado embaixo dos botoes (vazio = nada a mostrar)
+        std::string m_linhaHeadless1;
+        std::string m_linhaHeadless2;
+        sf::Color m_corHeadless = sf::Color::White;
 
         void escolher(int modo);
+        void executarHeadless(); // le headless/entrada.txt e grava headless/saida.txt
 };
 
 #endif
