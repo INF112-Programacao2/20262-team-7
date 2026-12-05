@@ -27,6 +27,6 @@ void TelaMenu::tratarClique(sf::Vector2f pos) {
 
 void TelaMenu::tratarTecla(sf::Keyboard::Key tecla) {
     if(tecla==sf::Keyboard::Key::Enter){
-        m_gerenciador.medarEstado(Estado::Jogando);
+        m_gerenciador.mudarEstado(Estado::Jogando);
     }
 }
