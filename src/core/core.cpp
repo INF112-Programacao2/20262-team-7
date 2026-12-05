@@ -46,15 +46,24 @@ void Aplicacao::processarEventos()
         {
             tratarTecla(tecla->code);
         }
-                else if (const auto* clique = evento->getIf<sf::Event::MouseButtonPressed>()) {
+        else if (const auto* clique = evento->getIf<sf::Event::MouseButtonPressed>()) {
             if (clique->button == sf::Mouse::Button::Left) {
                 // mapPixelToCoords corrige a escala
                 tratarClique(m_janela.mapPixelToCoords(clique->position));
-            } else if (clique->button == sf::Mouse::Button::Right &&
-                       m_estado == Estado::Jogando) {
+            } else if (clique->button == sf::Mouse::Button::Right && m_estado == Estado::Jogando) {
                 m_selecionado.clear(); // solta o card selecionado
+                m_arrastando = false;
             }
         }
+        else if (const auto* solto = evento->getIf<sf::Event::MouseButtonReleased>()) {
+            if (solto->button == sf::Mouse::Button::Left) {
+                soltarArrasto(m_janela.mapPixelToCoords(solto->position));
+            }
+        }
+        else if (const auto* mov = evento->getIf<sf::Event::MouseMoved>()) {
+            m_posMouse = m_janela.mapPixelToCoords(mov->position);
+        }
+
     }
 }
 
@@ -108,6 +117,7 @@ void Aplicacao::mudarEstado(Estado novo)
         m_partida->pausarPartida(); // congela a partida
     }
 
+    m_arrastando = false; // solta o card se estava arrastando
     m_estado = novo;
 }
 
@@ -144,10 +154,15 @@ void Aplicacao::desenhar()
     {
         m_interface.desenharTabuleiro(m_janela, m_partida->getTabuleiro());
         m_interface.desenharHUD(m_janela, *m_partida);
-        m_interface.desenharCardsHUD(m_janela,
-                                     m_partida->getFase().getDefensoresDisponiveis(),
-                                     m_selecionado,
-                                     m_partida->getEconomia().getSaldo());
+        m_interface.desenharCardsHUD(m_janela, m_partida->getFase().getDefensoresDisponiveis(), m_selecionado, m_partida->getEconomia().getSaldo());
+        
+        // Card sendo arrastado: defensor preso ao mouse + célula de destino
+        if (m_arrastando && m_estado == Estado::Jogando)
+        {
+            int linha = 0, coluna = 0;
+            const bool temCelula = celulaEm(m_posMouse, linha, coluna);
+            m_interface.desenharArrasto(m_janela, m_selecionado, m_posMouse, temCelula, linha, coluna, temCelula && podePosicionar(linha, coluna));
+        }
     }
 
     if (m_estado == Estado::Menu) {
@@ -185,31 +200,82 @@ void Aplicacao::tratarClique(sf::Vector2f pos) {
         return;
     }
 
-    if (m_estado != Estado::Jogando || !m_partida) return;
+        const auto &disponiveis = m_partida->getFase().getDefensoresDisponiveis();
 
-    const auto &disponiveis = m_partida->getFase().getDefensoresDisponiveis();
-
+    // Apertou num card: seleciona e já começa a arrastar (se soltar em cima do próprio card,
+    // vira um clique normal e o card continua selecionado)
     if (m_interface.selecionarCardHUD(pos, disponiveis, m_selecionado))
     {
+        m_arrastando = true;
+        m_posMouse = pos;
         return;
     }
 
-    int linha = static_cast<int>(std::floor(pos.y / Mapa::TAMANHO_TILE)) - Mapa::LINHAS_HUD;
-    int coluna = static_cast<int>(std::floor(pos.x / Mapa::TAMANHO_TILE)) - Mapa::COLUNA_INICIO_JOGO;
+    // Clicou no mapa com um card já selecionado: posiciona
+    posicionarSelecionado(pos);
+}
 
-    std::cout << "[clique] pos=(" << pos.x << ", " << pos.y << ") -> ("
-              << linha << ", " << coluna << ") sel='" << m_selecionado << "'\n";
+bool Aplicacao::celulaEm(sf::Vector2f pos, int &linha, int &coluna) const
+{
+    linha = static_cast<int>(std::floor(pos.y / Mapa::TAMANHO_TILE)) - Mapa::LINHAS_HUD;
+    coluna = static_cast<int>(std::floor(pos.x / Mapa::TAMANHO_TILE)) - Mapa::COLUNA_INICIO_JOGO;
+    return m_partida && m_partida->getTabuleiro().posicao_valida(linha, coluna);
+}
 
-    if (m_selecionado.empty())
-        return;
+bool Aplicacao::podePosicionar(int linha, int coluna)
+{
+    if (!m_partida || m_selecionado.empty())
+        return false;
 
     Tabuleiro &tabuleiro = m_partida->getTabuleiro();
-    if (!tabuleiro.posicao_valida(linha, coluna))
+    if (!tabuleiro.posicao_valida(linha, coluna) || tabuleiro.get_defensor(linha, coluna))
+        return false;
+
+    try
+    {
+        Defensor *d = FabricaDeEntidades::criar_defensor(m_selecionado); // só para ler o custo
+        const int custo = d->get_custo();
+        delete d;
+        return m_partida->getEconomia().getSaldo() >= custo;
+    }
+    catch (const std::exception &)
+    {
+        return false;
+    }
+}
+
+void Aplicacao::soltarArrasto(sf::Vector2f pos)
+{
+    if (!m_arrastando)
         return;
+    m_arrastando = false;
+
+    if (m_estado != Estado::Jogando || !m_partida)
+        return;
+
+    // Soltou ainda na faixa do HUD: foi só um clique no card, ele continua selecionado
+    if (pos.y < Mapa::LINHAS_HUD * Mapa::TAMANHO_TILE)
+        return;
+
+    // Soltou no mapa: posiciona (se não der, só cancela) e solta o card
+    posicionarSelecionado(pos);
+    m_selecionado.clear();
+}
+
+bool Aplicacao::posicionarSelecionado(sf::Vector2f pos)
+{
+    if (!m_partida || m_selecionado.empty())
+        return false;
+
+    int linha = 0, coluna = 0;
+    if (!celulaEm(pos, linha, coluna))
+        return false;
+
+    Tabuleiro &tabuleiro = m_partida->getTabuleiro();
     if (tabuleiro.get_defensor(linha, coluna))
     {
         std::cout << "[aviso] celula ocupada\n";
-        return;
+        return false;
     }
 
     Economia &economia = m_partida->getEconomia();
@@ -225,12 +291,13 @@ void Aplicacao::tratarClique(sf::Vector2f pos) {
             delete novo;
             std::cout << "[aviso] saldo insuficiente (" << economia.getSaldo()
                       << " < " << custo << ")\n";
-            return;
+            return false;
         }
 
         tabuleiro.validar_e_posicionar(novo, linha, coluna);
         posicionado = true;
         economia.removerSaldo(custo);
+        std::cout << "[posicionado] " << m_selecionado << " em (" << linha << ", " << coluna << ")\n";
     }
     catch (const std::exception &e)
     {
@@ -238,6 +305,7 @@ void Aplicacao::tratarClique(sf::Vector2f pos) {
             delete novo;
         std::cout << "[aviso] " << e.what() << "\n";
     }
+    return posicionado;
 }
 
 void Aplicacao::selecionarPorTecla(sf::Keyboard::Key tecla)
