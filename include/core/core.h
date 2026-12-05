@@ -44,6 +44,14 @@ private:
 
     void selecionarPorTecla(sf::Keyboard::Key tecla);
     std::string m_selecionado;   // "estudante", "professor"... (vazio = nenhum)
+
+    // Arrastar e soltar um card do HUD até o mapa 
+    bool m_arrastando = false;
+    sf::Vector2f m_posMouse{0.f, 0.f};                 // em coordenadas do jogo (800x600)
+    void soltarArrasto(sf::Vector2f pos);              // solta o card: posiciona se der
+    bool celulaEm(sf::Vector2f pos, int& linha, int& coluna) const;  // false se fora do tabuleiro
+    bool podePosicionar(int linha, int coluna);        // célula livre e saldo suficiente?
+    bool posicionarSelecionado(sf::Vector2f pos);      // true se posicionou o defensor
 };
 
 #endif

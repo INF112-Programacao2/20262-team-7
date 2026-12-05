@@ -5,6 +5,8 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <cstdint>
+
 #include "mapa.h"
 #include "ImagemNaoEncontradaException.h"
 
@@ -41,6 +43,11 @@ public:
     bool cliqueReiniciar(sf::Vector2f pos) const;
     bool cliqueMenuPrincipal(sf::Vector2f pos) const;
 
+    // Arrastar e soltar: desenha o defensor "preso" ao mouse (pos, em coordenadas do jogo) e pinta a
+    // célula de destino: verde se dá para posicionar ('pode'), vermelha se não.
+    void desenharArrasto(sf::RenderWindow& janela, const std::string& id, sf::Vector2f pos,
+                         bool temCelula, int linha, int coluna, bool pode);
+
 private:
     struct Personagem {
         std::string imagem; // arquivo em assets/imagens/
@@ -51,8 +58,7 @@ private:
     const sf::Texture& textura(const std::string& arquivo);
 
     // Desenha a imagem centralizada no ponto (x, y), em pixels, ajustada ao tamanho de um tile
-    void desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y);
-
+    void desenharImagem(sf::RenderWindow& janela, const std::string& arquivo, float x, float y, float tamanho = Mapa::TAMANHO_TILE, std::uint8_t opacidade = 255, sf::Color cor = sf::Color::White);
     int custoDoDefensor(const std::string& id);
 
     std::vector<Personagem> m_personagens;
@@ -60,6 +66,7 @@ private:
     std::map<std::string, int> m_custos;
 
     sf::Font m_fonte;
+    sf::Font m_fonteNumeros; 
 
     sf::FloatRect areaCard(int indice) const;
 
@@ -68,8 +75,10 @@ private:
     sf::FloatRect areaBotaoContinuar() const;
     sf::FloatRect areaBotaoReiniciar() const;
     sf::FloatRect areaBotaoMenuPrincipal() const;
-    void desenharBotao(sf::RenderWindow& janela, sf::FloatRect area,
-                       const std::string& texto, bool destacado);
+    void desenharBotao(sf::RenderWindow& janela, sf::FloatRect area, const std::string& texto, bool destacado);
+
+    // Explosao e numero de dano quando um inimigo bate em um defensor
+    void desenharDanosDosInimigos(sf::RenderWindow& janela, const Tabuleiro& tabuleiro);
 };
 
 #endif
