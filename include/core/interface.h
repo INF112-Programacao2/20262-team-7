@@ -76,8 +76,7 @@ private:
     sf::FloatRect areaBotaoContinuar() const;
     sf::FloatRect areaBotaoReiniciar() const;
     sf::FloatRect areaBotaoMenuPrincipal() const;
-    void desenharBotao(sf::RenderWindow& janela, sf::FloatRect area,
-                       const std::string& texto, bool destacado);
+    void desenharBotao(sf::RenderWindow& janela, sf::FloatRect area, const std::string& texto, bool destacado);
 };
 
 #endif

@@ -3,6 +3,7 @@
 #include <exception>
 #include <iostream>
 #include <cmath>
+#include <stdexcept>
 
 #include "Tabuleiro.h"
 #include "FabricaDeEntidades.h"
@@ -85,6 +86,7 @@ Interface::Interface() {
     }
     
     textura("ficha.ru.png");
+    textura("tiro.png");
 
     const std::string fonte = DIR_FONTES + "PixelifySans-Bold.ttf";
     if (!m_fonte.openFromFile(fonte)) {
@@ -173,14 +175,23 @@ void Interface::desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tab
         }
     }
 
-    // Projeteis: bolinha amarela
-    sf::CircleShape bola(5.0f);
-    bola.setOrigin({5.0f, 5.0f});
-    bola.setFillColor(sf::Color(255, 220, 0));
+    // Projeteis: imagem do tiro (assets/imagens/tiro.png) com sombra no chao
+    sf::CircleShape sombra(8.0f);
+    sombra.setOrigin({8.0f, 8.0f});
+    sombra.setScale({1.0f, 0.3f});
+    sombra.setFillColor(sf::Color(0, 0, 0, 70));
+
     for (Projetil* p : tabuleiro.get_projeteis()) {
         if (!p->esta_ativo()) continue;
-        bola.setPosition({pixelX(p->get_coluna()), pixelY(p->get_linha())});
-        janela.draw(bola);
+
+        // Posicao em pixels inteiros: a arte fica nitida, sem tremer
+        float x = std::round(pixelX(p->get_coluna()));
+        float y = std::round(pixelY(p->get_linha()));
+
+        sombra.setPosition({x, y + 12.0f});
+        janela.draw(sombra);
+
+        desenharImagem(janela, "tiro.png", x, y - 4.0f, 48.0f); // sai na altura do peito
     }
 }
 
