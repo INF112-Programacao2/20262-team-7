@@ -12,7 +12,7 @@ Aplicacao::Aplicacao(bool mostrarPersonagens)
     m_janela.setKeyRepeatEnabled(false);
 
     // O jogo continua 800x600 (dimensoes do mapa), mas SFML escala pra janela maior
-    m_janela.setView(sf::View(sf::FloatRect({0.f, 0.f}, {800.f, 600.f})));
+    m_janela.setView(sf::View(sf::FloatRect({0.f, 0.f}, {Mapa::LARGURA_JOGO, Mapa::ALTURA_JOGO})));
 }
 
 void Aplicacao::rodar()
