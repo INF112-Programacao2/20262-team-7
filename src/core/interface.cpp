@@ -38,13 +38,12 @@ namespace
     const bool VIDA_SEMPRE_VISIVEL = true;
 
     // Barra de vida centrada em x, com o topo em y: verde, amarela ou vermelha conforme a vida
-    void desenharBarraDeVida(sf::RenderWindow &janela, float x, float y, int vida, int vidaMax)
+    void desenharBarraDeVida(sf::RenderWindow &janela, float x, float y, int vida, int vidaMax,
+                             float larguraBarra = 30.0f, float alturaBarra = 6.0f)
     {
         if (vidaMax <= 0)
             return;
 
-        const float larguraBarra = 30.0f;
-        const float alturaBarra = 6.0f;
         const float razao = std::clamp(static_cast<float>(vida) / static_cast<float>(vidaMax), 0.0f, 1.0f);
 
         sf::RectangleShape fundo({larguraBarra, alturaBarra});
@@ -242,6 +241,23 @@ void Interface::desenharTabuleiro(sf::RenderWindow &janela, const Tabuleiro &tab
                 desenharBarraDeVida(janela, std::round(pixelX(c)), std::round(pixelY(l)) + 14.0f,
                                     d->get_vida(), d->get_vida_maxima());
             }
+        }
+    }
+
+    // Barras de vida dos inimigos: acima da cabeca, so depois que levam dano
+    // (chefes mostram sempre e maior). Desenhadas depois de todos os sprites para nao serem tampadas.
+    for (int l = 0; l < tabuleiro.get_linhas(); l++)
+    {
+        for (Inimigo *i : tabuleiro.get_inimigos_na_linha(l))
+        {
+            const bool chefe = i->eh_chefe();
+            if (!chefe && i->get_vida() >= i->get_vida_maxima())
+                continue;
+
+            const float x = std::round(pixelX(i->get_coluna()));
+            const float y = std::round(pixelY(l)) - Mapa::TAMANHO_TILE / 2.0f; // topo do tile
+            desenharBarraDeVida(janela, x, y, i->get_vida(), i->get_vida_maxima(),
+                                chefe ? 40.0f : 24.0f, chefe ? 6.0f : 4.0f);
         }
     }
 
