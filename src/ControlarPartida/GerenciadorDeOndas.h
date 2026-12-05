@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <string>
 #include <vector>
+#include <random>
 #include "ConfigOnda.h"
 
 class Fase;
@@ -26,7 +27,7 @@ private:
     std::vector<Aparicao> _aparicoes;  // da onda atual, em ordem de passo
     std::size_t _proxima;              // próxima aparição a ser executada
     int _passoDaOnda;                  // passos desde que a onda atual começou
-    int _contadorLinha;                // distribui os inimigos entre as linhas, em rodízio
+    std::mt19937 _gerador;                // distribui os inimigos entre as linhas, em rodízio
     double _fatorReforco;              // multiplica a vida dos inimigos que entram
 
     // A cada onda, a vida dos inimigos que entram é multiplicada por este valor
@@ -41,7 +42,7 @@ public:
 
     // Avança um passo de tempo: faz entrar no tabuleiro os inimigos da onda
     // que já devem ter aparecido. Eles nascem fora do tabuleiro, à direita,
-    // e as linhas são usadas em rodízio.
+    // em uma linha sorteada. Com a mesma semente da fase, o sorteio se repete igual.
     void gerarInimigos(Tabuleiro& tabuleiro);
 
     // Passa para a próxima onda e deixa os inimigos mais resistentes.
