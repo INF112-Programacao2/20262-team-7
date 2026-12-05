@@ -1,8 +1,19 @@
 #include "core/telas/GerenciadorDeTelas.h"
+#include "core/telas/TelaMenu.h"
+#include "core/telas/TelaJogo.h"
+#include "core/telas/TelaPause.h"
+#include "core/telas/TelaVitoria.h"
+#include "core/telas/TelaDerrota.h"
 #include "core/core.h"
 #include "ControlarPartida/Partida.h"
 
-GerenciadorDeTelas::GerenciadorDeTelas(Aplicacao& app, Interface& interface) : m_app(app) {
+GerenciadorDeTelas::GerenciadorDeTelas(Aplicacao& app, Interface& interface)
+    : m_app(app) {
+    m_telas[Estado::Menu]    = std::make_unique<TelaMenu>(*this, interface);
+    m_telas[Estado::Jogando] = std::make_unique<TelaJogo>(*this, interface);
+    m_telas[Estado::Pausado] = std::make_unique<TelaPause>(*this, interface);
+    m_telas[Estado::Vitoria] = std::make_unique<TelaVitoria>(*this, interface);
+    m_telas[Estado::Derrota] = std::make_unique<TelaDerrota>(*this, interface);
 }
 
 // Retorna a tela atual (menu, jogando, pausado, vitoria, derrota)

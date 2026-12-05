@@ -35,14 +35,6 @@ public:
     bool selecionarCardHUD(sf::Vector2f pos, const std::vector<std::string> &disponiveis, std::string &selecionado) const;
 
     // Tela inicial: título e botões. 'mouse' serve para destacar o botão sob o cursor
-    void desenharMenu(sf::RenderWindow &janela, sf::Vector2f mouse);
-    bool cliqueJogar(sf::Vector2f pos) const;
-    bool cliqueSair(sf::Vector2f pos) const;
-    // Tela de pause
-    void desenharPause(sf::RenderWindow &janela, sf::Vector2f mouse);
-    bool cliqueContinuar(sf::Vector2f pos) const;
-    bool cliqueReiniciar(sf::Vector2f pos) const;
-    bool cliqueMenuPrincipal(sf::Vector2f pos) const;
 
     // Arrastar e soltar: desenha o defensor "preso" ao mouse (pos, em coordenadas do jogo) e pinta a
     // célula de destino: verde se dá para posicionar ('pode'), vermelha se não.
@@ -77,12 +69,6 @@ private:
     sf::Font m_fonteNumeros;
 
     sf::FloatRect areaCard(int indice) const;
-
-    sf::FloatRect areaBotaoJogar() const;
-    sf::FloatRect areaBotaoSair() const;
-    sf::FloatRect areaBotaoContinuar() const;
-    sf::FloatRect areaBotaoReiniciar() const;
-    sf::FloatRect areaBotaoMenuPrincipal() const;
 
     // Explosao e numero de dano quando um inimigo bate em um defensor
     void desenharDanosDosInimigos(sf::RenderWindow &janela, const Tabuleiro &tabuleiro);

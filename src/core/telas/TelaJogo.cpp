@@ -22,7 +22,7 @@ void  TelaJogo::atualizar(float dt) {
     }
 }
 
-void TelaJogo::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse) {
+void TelaJogo::desenhar(sf::RenderWindow& janela, sf::Vector2f /*mouse*/) {
     Partida* partida = m_gerenciador.getPartida();
     if(!partida) return;
 
@@ -74,7 +74,7 @@ void TelaJogo::tratarSoltar(sf::Vector2f pos) {
 
     if(!m_gerenciador.getPartida()) return;
 
-    if(pos.y < Mapa::LINHA_HUD * Mapa::TAMANHO_TILE) return; // não pode soltar na HUD
+    if (pos.y < Mapa::LINHAS_HUD * Mapa::TAMANHO_TILE) return;
 
     posicionarSelecionado(pos);
     m_selecionado.clear();
@@ -99,7 +99,7 @@ bool TelaJogo::celulaEm(sf::Vector2f pos, int& linha, int& coluna) const {
     coluna = static_cast<int>(std::floor(pos.x / Mapa::TAMANHO_TILE)) - Mapa::COLUNA_INICIO_JOGO;
 
     Partida* partida = m_gerenciador.getPartida();
-    retun partida && partida->getTabuleiro().celulaValida(linha, coluna);
+    return partida && partida->getTabuleiro().posicao_valida(linha, coluna);
 }
 
 bool TelaJogo::podePosicionar(int linha, int coluna) {
@@ -141,7 +141,8 @@ bool TelaJogo::posicionarSelecionado(sf::Vector2f pos) {
 
         if(economia.getSaldo()<custo){
             delete novo;
-            std::cout "[aviso] saldo insuficiente (" << economia.getSaldo() << " < " << custo << ")\n";
+            std::cout << "[aviso] saldo insuficiente (" << economia.getSaldo()
+          << " < " << custo << ")\n";
             return false;
         }
 
