@@ -14,7 +14,14 @@ int contar_inimigos(Tabuleiro& tabuleiro) {
     total += (int)tabuleiro.get_inimigos_na_linha(l).size();
   return total;
 }
-
+// Devolve o primeiro inimigo que estiver no tabuleiro, em qualquer linha
+// (a linha de cada inimigo é sorteada, então não dá para saber onde ele está)
+Inimigo* primeiro_inimigo(Tabuleiro& tabuleiro) {
+  for (int l = 0; l < tabuleiro.get_linhas(); l++)
+    if (!tabuleiro.get_inimigos_na_linha(l).empty())
+      return tabuleiro.get_inimigos_na_linha(l)[0];
+  return nullptr;
+}
 // Tira toda a vida dos inimigos e deixa o tabuleiro apagá-los
 void derrotar_todos(Tabuleiro& tabuleiro, Economia& economia) {
   for (int l = 0; l < tabuleiro.get_linhas(); l++)
@@ -49,12 +56,11 @@ int main(void) {
   ondas.gerarInimigos(tabuleiro);                                    // passo 10
   assert(contar_inimigos(tabuleiro) == 3);
 
-  // As linhas são usadas em rodízio: 0, 1, 0
-  assert(tabuleiro.get_inimigos_na_linha(0).size() == 2);
-  assert(tabuleiro.get_inimigos_na_linha(1).size() == 1);
+  // A linha é sorteada, mas sempre dentro do tabuleiro: o total das duas linhas é 3
+  assert(tabuleiro.get_inimigos_na_linha(0).size() + tabuleiro.get_inimigos_na_linha(1).size() == 3);
 
   // Os inimigos nascem na primeira coluna fora do tabuleiro (à direita)
-  assert(tabuleiro.get_inimigos_na_linha(0)[0]->get_coluna() == 9);
+  assert(primeiro_inimigo(tabuleiro)->get_coluna() == 9);
 
   // Todos já entraram, mas a onda só termina quando eles forem derrotados
   assert(!ondas.ondaTerminou(tabuleiro));
@@ -74,9 +80,7 @@ int main(void) {
 
   ondas.gerarInimigos(tabuleiro);
   assert(contar_inimigos(tabuleiro) == 1);
-  // O rodízio de linhas continua de onde a onda 1 parou (3 inimigos): o próximo é a linha 1
-  assert(tabuleiro.get_inimigos_na_linha(0).empty());
-  Inimigo* reforcado = tabuleiro.get_inimigos_na_linha(1)[0];
+  Inimigo* reforcado = primeiro_inimigo(tabuleiro);
   assert(reforcado->get_vida_maxima() > vida_base);
   assert(reforcado->get_vida_maxima() == (int)(vida_base * 1.25));
   assert(reforcado->get_vida() == reforcado->get_vida_maxima());
