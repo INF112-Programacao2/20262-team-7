@@ -45,13 +45,17 @@ void TelaJogo::desenhar(sf::RenderWindow& janela, sf::Vector2f /*mouse*/) {
     Partida* partida = m_gerenciador.getPartida();
     if(!partida) return;
 
-    m_interface.desenharTabuleiro(janela, partida->getTabuleiro());
-    m_interface.desenharHUD(janela, *partida);
-    m_interface.desenharCardsHUD(janela, partida->getFase().getDefensoresDisponiveis(), m_selecionado, partida->getEconomia().getSaldo());
-
-    // Onda atual no HUD e aviso quando uma onda nova começa
     GerenciadorDeOndas& ondas = partida->getGerenciadorDeOndas();
-    m_interface.desenharOnda(janela, ondas.getOndaAtual(), ondas.getTotalOndas());
+
+    m_interface.desenharTabuleiro(janela, partida->getTabuleiro());
+
+    // HUD
+    m_interface.status().desenharOnda(janela, ondas.getOndaAtual(), ondas.getTotalOndas());
+    m_interface.status().desenharNucleoESaldo(janela, *partida);
+    m_interface.cards().desenhar(janela, partida->getFase().getDefensoresDisponiveis(), m_selecionado, partida->getEconomia().getSaldo());
+    m_interface.botoes().desenhar(janela, false); // esta tela nunca está pausada: pausa é outro Estado
+
+    // Aviso quando uma onda nova começa
     if (m_tempoAvisoOnda > 0.f) {
         m_interface.desenharAvisoOnda(janela, "Onda " + std::to_string(ondas.getOndaAtual()) + " chegando!");
     }
@@ -68,10 +72,17 @@ void TelaJogo::tratarClique(sf::Vector2f pos) {
     Partida* partida = m_gerenciador.getPartida();
     if(!partida) return;
 
+    // Botões do HUD (pausa, ajuda, reiniciar, sair)
+    const AcaoHud acao = m_interface.botoes().clique(pos);
+    if (acao != AcaoHud::Nenhuma) {
+        executarAcao(acao);
+        return;
+    }
+
     const auto& disponiveis = partida->getFase().getDefensoresDisponiveis();
 
     // Se clicou em algum card do HUD, seleciona o card e começa a arrastar
-    if(m_interface.selecionarCardHUD(pos, disponiveis, m_selecionado)){
+    if(m_interface.cards().selecionarPorClique(pos, disponiveis, m_selecionado)){
         m_arrastando = true;
         m_posMouse = pos;
         return;
@@ -82,11 +93,20 @@ void TelaJogo::tratarClique(sf::Vector2f pos) {
 }
 
 void TelaJogo::tratarTecla(sf::Keyboard::Key tecla) {
-    if(tecla==sf::Keyboard::Key::Escape || tecla==sf::Keyboard::Key::P || tecla==sf::Keyboard::Key::Space){
+    if(tecla==sf::Keyboard::Key::Escape || tecla==sf::Keyboard::Key::Space){
         m_gerenciador.mudarEstado(Estado::Pausado);
-    } else {
-        selecionarPorTecla(tecla);
+        return;
     }
+
+    // Teclas 1-4: seleciona o card
+    Partida* partida = m_gerenciador.getPartida();
+    if(partida && m_interface.cards().selecionarPorTecla(tecla, partida->getFase().getDefensoresDisponiveis(), m_selecionado)){
+        std::cout << "[selecionado] " << m_selecionado << "\n";
+        return;
+    }
+
+    // P, H, R, S: botões do HUD
+    executarAcao(m_interface.botoes().tecla(tecla));
 }
 
 void TelaJogo::tratarCliqueDireito() {
@@ -104,20 +124,6 @@ void TelaJogo::tratarSoltar(sf::Vector2f pos) {
 
     posicionarSelecionado(pos);
     m_selecionado.clear();
-}
-
-void TelaJogo::selecionarPorTecla(sf::Keyboard::Key tecla) {
-    Partida* partida = m_gerenciador.getPartida();
-    if(!partida) return;
-
-    int i=static_cast<int>(tecla) - static_cast<int>(sf::Keyboard::Key::Num1);
-    const auto& disponiveis = partida->getFase().getDefensoresDisponiveis();
-
-    int total_slots = std::min(4, static_cast<int>(disponiveis.size()));
-    if(i>=0 && i<total_slots){
-        m_selecionado = disponiveis[i];
-        std::cout <<"[selecionado] "<< m_selecionado << "\n";
-    }
 }
 
 bool TelaJogo::celulaEm(sf::Vector2f pos, int& linha, int& coluna) const {
@@ -182,4 +188,23 @@ bool TelaJogo::posicionarSelecionado(sf::Vector2f pos) {
     }
     return posicionado;
 
+}
+
+void TelaJogo::executarAcao(AcaoHud acao) {
+    switch (acao) {
+    case AcaoHud::Pausar:
+        m_gerenciador.mudarEstado(Estado::Pausado);
+        break;
+    case AcaoHud::Ajuda:
+        std::cout << "[HUD] ajuda (ainda nao implementado)\n"; 
+        break;
+    case AcaoHud::Reiniciar:
+        m_gerenciador.reiniciarPartida(); // alterar (pedir confirmação)
+        break;
+    case AcaoHud::Sair:
+        m_gerenciador.mudarEstado(Estado::Inicial); // alterar (pedir confirmação)
+        break;
+    default:
+        break;
+    }
 }

@@ -24,7 +24,10 @@ public:
 
     static constexpr float TAMANHO_TILE = 40.0f;
     static constexpr float MARGEM = 1.0f;
-    
+
+    static constexpr float LARGURA_JOGO = COLUNAS * TAMANHO_TILE; // 800
+    static constexpr float ALTURA_JOGO  = LINHAS * TAMANHO_TILE;  // 600
+
     static inline const std::string DIR_IMAGENS = "assets/imagens/"; 
 
     Mapa();

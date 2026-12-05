@@ -36,7 +36,7 @@ class GerenciadorDeTelas {
         Tela& telaAtual();
 
         Aplicacao& m_app;
-        Estado m_estado = Estado::Menu;
+        Estado m_estado = Estado::Inicial;
         std::map<Estado, std::unique_ptr<Tela>> m_telas;
 };
 
