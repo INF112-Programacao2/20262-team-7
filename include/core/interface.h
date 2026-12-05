@@ -64,8 +64,6 @@ private:
                         float tamanho = Mapa::TAMANHO_TILE, std::uint8_t opacidade = 255,
                         sf::Color cor = sf::Color::White);
 
-    // Explosao e numero de dano quando um inimigo bate em um defensor
-    void desenharDanosDosInimigos(sf::RenderWindow &janela, const Tabuleiro &tabuleiro);
 
     // A ORDEM IMPORTA: m_estilo vem antes dos HUDs, que guardam referência a ele,
     // e o construtor deve inicializá-los nessa mesma ordem.
@@ -78,6 +76,9 @@ private:
 
     sf::Font m_fonte;
     sf::Font m_fonteNumeros;
+
+    void desenharDanos(sf::RenderWindow &janela, const Tabuleiro &tabuleiro);
+    void desenharNumeroDeDano(sf::RenderWindow &janela, float x, float y, int dano, float prog, sf::Color cor);
 };
 
 #endif

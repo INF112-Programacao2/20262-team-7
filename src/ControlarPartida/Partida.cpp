@@ -5,6 +5,7 @@
 #include "../Tabuleiro.h"
 #include "Economia.h"
 #include "Nucleo.h"
+#include "Entidade.h"
 #include "GerenciadorDeOndas.h"
 
 Partida::Partida(const Fase& f)
@@ -46,6 +47,8 @@ void Partida::executarCiclo() {
     if (!estaEmAndamento()) {
         return;
     }
+
+    Entidade::avancar_relogio();
 
     tempoDecorrido += PASSO_DE_TEMPO;
     ondas->gerarInimigos(*tabuleiro);

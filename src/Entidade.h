@@ -14,6 +14,12 @@ protected:
   int vida;
   int vida_maxima;
 
+  // Efeito visual de dano (flash + número). Medido em ciclos do jogo.
+  int passo_do_dano;  // valor do relógio quando levou dano pela última vez
+  int ultimo_dano;    // quanto de vida perdeu nesse golpe
+
+  static int relogio_passos; // conta os ciclos do jogo
+
 public:
   Entidade(int _linha, double _coluna, int vidaMaxima);
   virtual ~Entidade();
@@ -31,6 +37,14 @@ public:
   void set_posicao(int _linha, double _coluna);
   int get_vida();
   int get_vida_maxima();
+
+  // Chamar UMA vez no começo de cada ciclo (Partida::executarCiclo)
+  static void avancar_relogio() { ++relogio_passos; }
+
+  // 0 = levou dano neste ciclo; valor grande = nunca ou faz tempo (so para animacao)
+  int get_passos_desde_dano() const { return relogio_passos - passo_do_dano; }
+  // Quanto de vida perdeu no ultimo golpe sofrido
+  int get_ultimo_dano() const { return ultimo_dano; }
 };
 
 #endif
