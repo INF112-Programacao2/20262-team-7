@@ -47,6 +47,10 @@ public:
                                    sf::Vector2f centro, sf::Color cor, float contorno = 3.f);
     void desenharCamadaEscura(sf::RenderWindow &janela, std::uint8_t opacidade);
 
+    // Indicador "Onda X/Y" no HUD e aviso grande no meio da tela
+    void desenharOnda(sf::RenderWindow& janela, int ondaAtual, int totalOndas);
+    void desenharAvisoOnda(sf::RenderWindow& janela, const std::string& texto);
+
 private:
     struct Personagem
     {

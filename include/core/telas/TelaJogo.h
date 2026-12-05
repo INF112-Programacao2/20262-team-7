@@ -17,7 +17,7 @@ class TelaJogo : public Tela {
         void tratarMouseMovido(sf::Vector2f pos) override { m_posMouse = pos; }
 
         void aoSair() override { m_arrastando = false; } // cancela o arrasto se sair da tela
-        void resetar() override { m_selecionado.clear(); m_arrastando = false; } // cancela o arrasto e limpa a seleção
+        void resetar() override { m_selecionado.clear(); m_arrastando = false; m_ultimaOnda = 0; m_tempoAvisoOnda = 0.f; }
 
     private:
         static constexpr float PASSO_DE_TEMPO = 0.1f; // mesmo valor do passo da Partida (1 ciclo = 0,1 s)
@@ -32,6 +32,11 @@ class TelaJogo : public Tela {
         bool celulaEm(sf::Vector2f pos, int& linha, int& coluna) const; // false se fora do tabuleiro
         bool podePosicionar(int linha, int coluna); // célula livre e saldo suficiente?
         bool posicionarSelecionado(sf::Vector2f pos); // true se posicionou o defensor
+
+        // Aviso "Onda N chegando!"
+        static constexpr float DURACAO_AVISO_ONDA = 2.0f;  // segundos
+        int m_ultimaOnda = 0;          // 0 = ainda não viu nenhuma
+        float m_tempoAvisoOnda = 0.f;  // quanto falta para o aviso sumir
         
 };
 
