@@ -9,6 +9,8 @@
 class Aplicacao;
 class Interface;
 class Partida;
+// O que a tela de confirmação está perguntando
+enum class AcaoConfirmacao { Reiniciar, Sair };
 
 // Gerencia a tela atual do jogo (menu, jogando, pausado, vitoria, derrota)
 class GerenciadorDeTelas {
@@ -32,12 +34,27 @@ class GerenciadorDeTelas {
         Partida* getPartida() const;
         void fechar();
 
+        void voltarDoComoJogar();  // fecha a tela Como jogar e volta para a tela de onde veio
+        Estado getOrigemComoJogar() const { return m_origemComoJogar; }
+        void continuarDoComoJogar();  // Enter no Como jogar: começa o jogo ou volta ao estado em que estava
+
+        // Tela de confirmação (Sim/Não) antes de reiniciar ou sair da partida
+        void pedirConfirmacao(AcaoConfirmacao acao); // abre a tela de confirmação
+        void confirmar();                            // Sim: reinicia ou sai
+        void cancelar();                             // Não: volta para onde estava
+        AcaoConfirmacao getAcaoPendente() const { return m_acaoPendente; }
+
     private:
         Tela& telaAtual();
 
         Aplicacao& m_app;
         Estado m_estado = Estado::Inicial;
         std::map<Estado, std::unique_ptr<Tela>> m_telas;
+
+        Estado m_origemComoJogar = Estado::Inicial; // de qual tela o jogador abriu o Como jogar
+
+        AcaoConfirmacao m_acaoPendente = AcaoConfirmacao::Reiniciar; // o que a confirmação está perguntando
+        Estado m_origemConfirmacao = Estado::Jogando;                // de onde veio (Jogando ou Pausado)
 };
 
 #endif

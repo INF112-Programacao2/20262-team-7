@@ -6,10 +6,16 @@
 #include "core/telas/TelaDerrota.h"
 #include "core/core.h"
 #include "ControlarPartida/Partida.h"
+#include "core/telas/TelaComoJogar.h"
+#include "core/telas/TelaMenu.h"
+#include "core/telas/TelaConfirmacao.h"
 
 GerenciadorDeTelas::GerenciadorDeTelas(Aplicacao& app, Interface& interface)
     : m_app(app) {
     m_telas[Estado::Inicial] = std::make_unique<TelaInicial>(*this, interface);
+    m_telas[Estado::Confirmacao] = std::make_unique<TelaConfirmacao>(*this, interface);
+    m_telas[Estado::Menu] = std::make_unique<TelaMenu>(*this, interface);
+    m_telas[Estado::ComoJogar] = std::make_unique<TelaComoJogar>(*this, interface);
     m_telas[Estado::Jogando] = std::make_unique<TelaJogo>(*this, interface);
     m_telas[Estado::Pausado] = std::make_unique<TelaPause>(*this, interface);
     m_telas[Estado::Vitoria] = std::make_unique<TelaVitoria>(*this, interface);
@@ -45,23 +51,78 @@ void GerenciadorDeTelas::mudarEstado(Estado novo) {
     Partida* partida = getPartida();
     if (!partida) return;
 
-    if (m_estado == Estado::Inicial && novo == Estado::Jogando) {
+    // O jogo começa quando o jogador sai do Como jogar que abriu pela escolha de modo (Menu)
+    const bool comecando = (m_estado == Estado::ComoJogar &&
+                            m_origemComoJogar == Estado::Menu &&
+                            novo == Estado::Jogando);
+
+    // Telas que ficam por cima do jogo: a partida fica congelada enquanto elas estão abertas
+    const bool abrindoTelaPorCima = (novo == Estado::Pausado || novo == Estado::ComoJogar ||
+                                     novo == Estado::Confirmacao);
+    const bool saindoDeTelaPorCima = (m_estado == Estado::Pausado || m_estado == Estado::ComoJogar ||
+                                      m_estado == Estado::Confirmacao);
+
+    if (comecando) {
         partida->iniciarPartida();
         partida->retomarPartida();
-    } else if (m_estado == Estado::Pausado && novo == Estado::Jogando) {
-        partida->retomarPartida();   // volta do pause
-    } else if (novo == Estado::Pausado) {
-        partida->pausarPartida();    // congela a partida
+    } else if (saindoDeTelaPorCima && novo == Estado::Jogando) {
+        partida->retomarPartida();   // volta do pause, do Como jogar ou da confirmação
+    } else if (m_estado == Estado::Jogando && abrindoTelaPorCima) {
+        partida->pausarPartida();    // só pausa se estava rodando
+    }
+
+    // Marca de onde o jogador abriu essas telas, para saber para onde voltar
+    if (novo == Estado::ComoJogar) {
+        m_origemComoJogar = m_estado;
+    }
+    if (novo == Estado::Confirmacao) {
+        m_origemConfirmacao = m_estado;
     }
 
     telaAtual().aoSair();            // a tela que está saindo se arruma
 
-    if (novo == Estado::Inicial) {
-        partida->reiniciarPartida(); // sair para a tela inicial abandona a partida: a próxima começa do zero
+    // Sair de uma partida para a tela inicial abandona a partida: a próxima começa do zero
+    const bool vindoDoJogo = (m_estado == Estado::Jogando || m_estado == Estado::Pausado ||
+                              m_estado == Estado::Confirmacao ||
+                              m_estado == Estado::Vitoria || m_estado == Estado::Derrota);
+    if (novo == Estado::Inicial && vindoDoJogo) {
+        partida->reiniciarPartida();
         m_telas.at(Estado::Jogando)->resetar();
     }
 
     m_estado = novo;
+}
+
+void GerenciadorDeTelas::pedirConfirmacao(AcaoConfirmacao acao) {
+    m_acaoPendente = acao;
+    mudarEstado(Estado::Confirmacao);
+}
+
+void GerenciadorDeTelas::confirmar() {
+    if (m_estado != Estado::Confirmacao) return;
+
+    if (m_acaoPendente == AcaoConfirmacao::Reiniciar) {
+        reiniciarPartida();               // começa uma partida nova e já volta a jogar
+    } else {
+        mudarEstado(Estado::Inicial);     // abandona a partida e vai para a tela inicial
+    }
+}
+
+void GerenciadorDeTelas::cancelar() {
+    if (m_estado != Estado::Confirmacao) return;
+    mudarEstado(m_origemConfirmacao);     // volta para Jogando (retoma) ou Pausado (continua pausado)
+}
+
+void GerenciadorDeTelas::continuarDoComoJogar() {
+    if (m_estado != Estado::ComoJogar) return;
+
+    // Veio da escolha de modo: o Enter começa o jogo. Nos outros casos, volta para onde estava.
+    mudarEstado(m_origemComoJogar == Estado::Menu ? Estado::Jogando : m_origemComoJogar);
+}
+
+void GerenciadorDeTelas::voltarDoComoJogar() {
+    if (m_estado != Estado::ComoJogar) return;
+    mudarEstado(m_origemComoJogar);
 }
 
 void GerenciadorDeTelas::reiniciarPartida() {

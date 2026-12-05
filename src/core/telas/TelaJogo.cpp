@@ -196,13 +196,13 @@ void TelaJogo::executarAcao(AcaoHud acao) {
         m_gerenciador.mudarEstado(Estado::Pausado);
         break;
     case AcaoHud::Ajuda:
-        std::cout << "[HUD] ajuda (ainda nao implementado)\n"; 
+        m_gerenciador.mudarEstado(Estado::ComoJogar);
         break;
     case AcaoHud::Reiniciar:
-        m_gerenciador.reiniciarPartida(); // alterar (pedir confirmação)
+        m_gerenciador.pedirConfirmacao(AcaoConfirmacao::Reiniciar);
         break;
     case AcaoHud::Sair:
-        m_gerenciador.mudarEstado(Estado::Inicial); // alterar (pedir confirmação)
+        m_gerenciador.pedirConfirmacao(AcaoConfirmacao::Sair);
         break;
     default:
         break;

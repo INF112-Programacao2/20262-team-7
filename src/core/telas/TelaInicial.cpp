@@ -21,9 +21,9 @@ void TelaInicial::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse) {
 
 void TelaInicial::tratarClique(sf::Vector2f pos) {
     if (m_jogar.area.contains(pos)) {
-        m_gerenciador.mudarEstado(Estado::Jogando);
+        m_gerenciador.mudarEstado(Estado::Menu);
     } else if (m_comoJogar.area.contains(pos)) {
-        // O Estado::ComoJogar entra no commit 2
+        m_gerenciador.mudarEstado(Estado::ComoJogar);
     } else if (m_sair.area.contains(pos)) {
         m_gerenciador.fechar();
     }
@@ -31,6 +31,6 @@ void TelaInicial::tratarClique(sf::Vector2f pos) {
 
 void TelaInicial::tratarTecla(sf::Keyboard::Key tecla) {
     if (tecla == sf::Keyboard::Key::Enter) {
-        m_gerenciador.mudarEstado(Estado::Jogando);
+        m_gerenciador.mudarEstado(Estado::Menu);
     }
 }
