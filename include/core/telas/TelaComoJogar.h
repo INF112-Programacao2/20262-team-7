@@ -13,7 +13,7 @@ class TelaComoJogar : public Tela {
         bool desenhaJogoAoFundo() const override; // se veio do jogo, mostra o jogo congelado por trás
 
     private:
-        Botao m_voltar;
+        Botao m_continuar;
 };
 
 #endif

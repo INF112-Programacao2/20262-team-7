@@ -49,28 +49,43 @@ void GerenciadorDeTelas::mudarEstado(Estado novo) {
     Partida* partida = getPartida();
     if (!partida) return;
 
-    if (m_estado == Estado::Inicial && novo == Estado::Jogando) {
+    // O jogo começa quando o jogador sai do Como jogar que abriu pela escolha de modo (Menu)
+    const bool comecando = (m_estado == Estado::ComoJogar &&
+                            m_origemComoJogar == Estado::Menu &&
+                            novo == Estado::Jogando);
+
+    if (comecando) {
         partida->iniciarPartida();
         partida->retomarPartida();
     } else if ((m_estado == Estado::Pausado || m_estado == Estado::ComoJogar) && novo == Estado::Jogando) {
         partida->retomarPartida();   // volta do pause ou do Como jogar
     } else if (m_estado == Estado::Jogando && (novo == Estado::Pausado || novo == Estado::ComoJogar)) {
-        partida->pausarPartida();    // só pausa se estava rodando (se já estava pausada, não mexe)
+        partida->pausarPartida();    // só pausa se estava rodando
     }
 
-    // Marca de onde o jogador abriu o Como jogar, para o Voltar saber para onde ir
+    // Marca de onde o jogador abriu o Como jogar, para ele saber para onde voltar
     if (novo == Estado::ComoJogar) {
         m_origemComoJogar = m_estado;
     }
 
     telaAtual().aoSair();            // a tela que está saindo se arruma
 
-    if (novo == Estado::Inicial && m_estado != Estado::ComoJogar) {
-        partida->reiniciarPartida(); // sair do jogo para a tela inicial abandona a partida
+    // Sair de uma partida para a tela inicial abandona a partida: a próxima começa do zero
+    const bool vindoDoJogo = (m_estado == Estado::Jogando || m_estado == Estado::Pausado ||
+                              m_estado == Estado::Vitoria || m_estado == Estado::Derrota);
+    if (novo == Estado::Inicial && vindoDoJogo) {
+        partida->reiniciarPartida();
         m_telas.at(Estado::Jogando)->resetar();
     }
 
     m_estado = novo;
+}
+
+void GerenciadorDeTelas::continuarDoComoJogar() {
+    if (m_estado != Estado::ComoJogar) return;
+
+    // Veio da escolha de modo: o Enter começa o jogo. Nos outros casos, volta para onde estava.
+    mudarEstado(m_origemComoJogar == Estado::Menu ? Estado::Jogando : m_origemComoJogar);
 }
 
 void GerenciadorDeTelas::voltarDoComoJogar() {

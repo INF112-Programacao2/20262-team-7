@@ -34,6 +34,7 @@ class GerenciadorDeTelas {
 
         void voltarDoComoJogar();  // fecha a tela Como jogar e volta para a tela de onde veio
         Estado getOrigemComoJogar() const { return m_origemComoJogar; }
+        void continuarDoComoJogar();  // Enter no Como jogar: começa o jogo ou volta ao estado em que estava
 
     private:
         Tela& telaAtual();
