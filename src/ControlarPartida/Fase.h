@@ -16,12 +16,12 @@ private:
     int _vidaInicialNucleo;
     std::vector<std::string> _defensoresDisponiveis; // nomes aceitos pela FabricaDeEntidades
     std::vector<ConfigOnda> _cronograma;             // uma entrada por onda
-    unsigned int _semente;                           // semente do sorteio da linha de cada inimigo
+    
 public:
     Fase(const std::string& nome, const std::string& dificuldade,
          int linhas, int colunas, int saldoInicial, int vidaInicialNucleo,
          const std::vector<std::string>& defensoresDisponiveis,
-         const std::vector<ConfigOnda>& cronograma, unsigned int semente = 1);
+         const std::vector<ConfigOnda>& cronograma);
 
     void getInfo() const;
     std::string getNome() const;
