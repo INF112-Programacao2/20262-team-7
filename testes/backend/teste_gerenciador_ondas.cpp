@@ -34,10 +34,9 @@ void derrotar_todos(Tabuleiro &tabuleiro, Economia &economia)
   tabuleiro.remover_destruidos(economia);
 }
 // Fase de 5 linhas com uma onda de 'quantidade' provas, uma por passo
-Fase criar_fase_sorteio(int quantidade, unsigned int semente)
-{
-  ConfigOnda onda = {{{"prova_surpresa", quantidade, 1}}};
-  return Fase("Sorteio", "facil", 5, 9, 0, 10, {}, {onda}, semente);
+Fase criar_fase_sorteio(int quantidade) {
+  ConfigOnda onda = {{ {"prova_surpresa", quantidade, 1} }};
+  return Fase("Sorteio", "facil", 5, 9, 0, 10, {}, {onda});
 }
 
 // Gera a onda inteira e devolve a linha em que cada inimigo nasceu, na ordem.
@@ -156,25 +155,23 @@ int main(void)
   {
     std::cout << "ok: " << e.what() << '\n';
   }
-  // Sorteio da linha: a mesma semente repete a mesma sequência de linhas
-  std::vector<int> primeira = sortear_linhas(criar_fase_sorteio(100, 7), 100);
-  std::vector<int> segunda = sortear_linhas(criar_fase_sorteio(100, 7), 100);
+  // Sorteio da linha: cada inimigo ganha uma linha dentro do tabuleiro
+  std::vector<int> primeira = sortear_linhas(criar_fase_sorteio(100), 100);
   assert(primeira.size() == 100);
-  assert(primeira == segunda);
 
   // Todas as linhas são usadas, e nenhuma fora do tabuleiro
   int usos[5] = {0, 0, 0, 0, 0};
-  for (int linha : primeira)
-  {
+  for (int linha : primeira) {
     assert(linha >= 0 && linha < 5);
     usos[linha]++;
   }
   for (int l = 0; l < 5; l++)
     assert(usos[l] > 0);
 
-  // Sementes diferentes dão sequências diferentes (com 100 inimigos, é praticamente certo)
-  std::vector<int> outra = sortear_linhas(criar_fase_sorteio(100, 8), 100);
+  // Duas partidas dão sequências diferentes (com 100 inimigos em 5 linhas, a chance
+  // de saírem iguais é de 1 em 5^100, ou seja, na prática nunca acontece)
+  std::vector<int> outra = sortear_linhas(criar_fase_sorteio(100), 100);
   assert(primeira != outra);
-  std::cout << "ok: sorteio de linhas com semente\n";
+  std::cout << "ok: sorteio aleatório das linhas\n"
   std::cout << "Todos os testes do GerenciadorDeOndas passaram.\n";
 }
