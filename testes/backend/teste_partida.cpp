@@ -147,7 +147,25 @@ void testar_reiniciar() {
   assert(p.getTabuleiro().tem_inimigos());
   std::cout << "ok: reiniciar\n";
 }
+// Reiniciar usa a mesma semente: os inimigos nascem nas mesmas linhas de antes
+void testar_reiniciar_repete_sorteio() {
+  ConfigOnda onda = {{ {"prova_surpresa", 20, 1} }};
+  Fase fase("Sorteio", "facil", 5, 9, 0, 100, {}, {onda}, 3);
+  Partida p(fase);
 
+  p.iniciarPartida();
+  for (int i = 0; i < 20; i++) p.executarCiclo();
+  int antes[5];
+  for (int l = 0; l < 5; l++)
+    antes[l] = (int)p.getTabuleiro().get_inimigos_na_linha(l).size();
+
+  p.reiniciarPartida();
+  p.iniciarPartida();
+  for (int i = 0; i < 20; i++) p.executarCiclo();
+  for (int l = 0; l < 5; l++)
+    assert((int)p.getTabuleiro().get_inimigos_na_linha(l).size() == antes[l]);
+  std::cout << "ok: reiniciar repete o sorteio das linhas\n";
+}
 void testar_fase_invalida() {
   Fase sem_linhas("Vazia", "facil", 0, 9, 0, 10, {}, {});
   try {
@@ -164,6 +182,7 @@ int main(void) {
   testar_derrota();
   testar_vitoria();
   testar_reiniciar();
+  testar_reiniciar_repete_sorteio();
   testar_fase_invalida();
   std::cout << "Todos os testes da Partida passaram.\n";
 }
