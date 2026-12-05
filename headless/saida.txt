@@ -1,0 +1,39 @@
+=== TOWER DEFENSE UFV - MODO HEADLESS ===
+Fase: Exemplo (media)
+Tabuleiro: 9 linhas x 14 colunas
+Saldo inicial: 200 fichas
+Vida do núcleo: 20
+Ondas: 2
+Defensores disponíveis: estudante professor monitor cozinheiro
+Comandos: 9
+
+=== LOG ===
+[passo 0 | 0.0 s] partida iniciada (onda 1 de 2)
+[passo 0 | 0.0 s] POSICIONAR cozinheiro (4,0): ok (custo 25, saldo 175)
+[passo 0 | 0.0 s] POSICIONAR estudante (0,2): ok (custo 10, saldo 165)
+[passo 0 | 0.0 s] POSICIONAR estudante (2,2): ok (custo 10, saldo 155)
+[passo 0 | 0.0 s] POSICIONAR estudante (4,2): ok (custo 10, saldo 145)
+[passo 0 | 0.0 s] POSICIONAR estudante (6,2): ok (custo 10, saldo 135)
+[passo 0 | 0.0 s] POSICIONAR estudante (8,2): ok (custo 10, saldo 125)
+[passo 0 | 0.0 s] AVANCAR 100
+[passo 100 | 10.0 s] POSICIONAR professor (3,3): ok (custo 50, saldo 100)
+[passo 100 | 10.0 s] POSICIONAR estudante (4,2): recusado, célula ocupada por Estudante de Informática
+[passo 100 | 10.0 s] fim dos comandos: a partida continua sem novas jogadas até terminar
+[passo 182 | 18.2 s] núcleo atingido: -5 (vida 15/20)
+[passo 222 | 22.2 s] onda 2 de 2 em andamento
+[passo 222 | 22.2 s] núcleo atingido: -5 (vida 10/20)
+[passo 364 | 36.4 s] núcleo atingido: -5 (vida 5/20)
+[passo 439 | 43.9 s] defensores destruídos: 1 (restam 6)
+[passo 471 | 47.1 s] núcleo atingido: -5 (vida 0/20)
+[passo 471 | 47.1 s] o núcleo foi destruído: DERROTA
+
+=== RESULTADO ===
+RESULTADO: DERROTA
+Tempo da partida: 47.1 s (471 passos)
+Onda alcançada: 2 de 2
+Vida do núcleo: 0/20
+Saldo final: 215 fichas
+Fichas gastas: 125
+Defensores posicionados: 7 (comandos recusados: 1)
+Defensores sobreviventes: 6
+Inimigos restantes no tabuleiro: 2
