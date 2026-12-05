@@ -2,6 +2,7 @@
 #define MONITOR_DA_TURMA_H
 #include "Defensor.h"
 
+// Classe "Suporte"
 // Defensor de suporte: cura os defensores ao seu redor.
 class MonitorDaTurma : public Defensor {
 public:
