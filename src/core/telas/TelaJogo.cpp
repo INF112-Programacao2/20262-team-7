@@ -1,0 +1,158 @@
+#include "core/telas/TelaJogo.h"
+#include "core/telas/GerenciadorDeTelas.h"
+#include "core/interface.h"
+#include "ControlarPartida/Partida.h"
+#include "ControlarPartida/Economia.h"
+#include "Tabuleiro.h"
+#include "Defensor.h"
+#include "FabricaDeEntidades.h"
+
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+
+void  TelaJogo::atualizar(float dt) {
+    Partida* partida = m_gerenciador.getPartida();
+    if (!partida) return;
+
+    m_acumulador += dt;
+    while (m_acumulador >= PASSO_DE_TEMPO) {
+        partida->executarCiclo();
+        m_acumulador -= PASSO_DE_TEMPO;
+    }
+}
+
+void TelaJogo::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse) {
+    Partida* partida = m_gerenciador.getPartida();
+    if(!partida) return;
+
+    m_interface.desenharTabuleiro(janela, partida->getTabuleiro());
+    m_interface.desenharHUD(janela, *partida);
+    m_interface.desenharCardsHUD(janela, partida->getFase().getDefensoresDisponiveis(), m_selecionado, partida->getEconomia().getSaldo());
+
+    // Se o jogador estiver arrastando um card do HUD, desenha o defensor preso ao mouse e pinta a célula de destino
+    if(m_arrastando){
+        int linha =0, coluna=0;
+        const bool temCelula = celulaEm(m_posMouse, linha, coluna);
+        m_interface.desenharArrasto(janela, m_selecionado, m_posMouse, temCelula, linha, coluna, temCelula && podePosicionar(linha, coluna));
+    }
+}
+
+void TelaJogo::tratarClique(sf::Vector2f pos) {
+    Partida* partida = m_gerenciador.getPartida();
+    if(!partida) return;
+
+    const auto& disponiveis = partida->getFase().getDefensoresDisponiveis();
+
+    // Se clicou em algum card do HUD, seleciona o card e começa a arrastar
+    if(m_interface.selecionarCardHUD(pos, disponiveis, m_selecionado)){
+        m_arrastando = true;
+        m_posMouse = pos;
+        return;
+    }
+
+    // Se clicou no tabuleiro, tenta posicionar o defensor selecionado
+    posicionarSelecionado(pos);
+}
+
+void TelaJogo::tratarTecla(sf::Keyboard::Key tecla) {
+    if(tecla==sf::Keyboard::Key::Escape || tecla==sf::Keyboard::Key::P || tecla==sf::Keyboard::Key::Space){
+        m_gerenciador.mudarEstado(Estado::Pausado);
+    } else {
+        selecionarPorTecla(tecla);
+    }
+}
+
+void TelaJogo::tratarCliqueDireito() {
+    m_selecionado.clear();
+    m_arrastando = false;
+}
+
+void TelaJogo::tratarSoltar(sf::Vector2f pos) {
+    if(!m_arrastando) return;
+    m_arrastando = false;
+
+    if(!m_gerenciador.getPartida()) return;
+
+    if(pos.y < Mapa::LINHA_HUD * Mapa::TAMANHO_TILE) return; // não pode soltar na HUD
+
+    posicionarSelecionado(pos);
+    m_selecionado.clear();
+}
+
+void TelaJogo::selecionarPorTecla(sf::Keyboard::Key tecla) {
+    Partida* partida = m_gerenciador.getPartida();
+    if(!partida) return;
+
+    int i=static_cast<int>(tecla) - static_cast<int>(sf::Keyboard::Key::Num1);
+    const auto& disponiveis = partida->getFase().getDefensoresDisponiveis();
+
+    int total_slots = std::min(4, static_cast<int>(disponiveis.size()));
+    if(i>=0 && i<total_slots){
+        m_selecionado = disponiveis[i];
+        std::cout <<"[selecionado] "<< m_selecionado << "\n";
+    }
+}
+
+bool TelaJogo::celulaEm(sf::Vector2f pos, int& linha, int& coluna) const {
+    linha = static_cast<int>(std::floor(pos.y / Mapa::TAMANHO_TILE)) - Mapa::LINHAS_HUD;
+    coluna = static_cast<int>(std::floor(pos.x / Mapa::TAMANHO_TILE)) - Mapa::COLUNA_INICIO_JOGO;
+
+    Partida* partida = m_gerenciador.getPartida();
+    retun partida && partida->getTabuleiro().celulaValida(linha, coluna);
+}
+
+bool TelaJogo::podePosicionar(int linha, int coluna) {
+    Partida* partida = m_gerenciador.getPartida();
+    if(!partida || m_selecionado.empty()) return false;
+
+    Tabuleiro& tabuleiro = partida->getTabuleiro();
+    if(!tabuleiro.posicao_valida(linha, coluna) || tabuleiro.get_defensor(linha, coluna)) return false;
+
+    try{
+        Defensor* d = FabricaDeEntidades::criar_defensor(m_selecionado);
+        const int custo = d->get_custo();
+        delete d;
+        return partida->getEconomia().getSaldo() >= custo;
+    } catch (const std::exception&) {
+        return false; // id desconhecido
+    }
+}
+
+bool TelaJogo::posicionarSelecionado(sf::Vector2f pos) {
+    Partida* partida = m_gerenciador.getPartida();
+    if(!partida || m_selecionado.empty()) return false;
+
+    int linha=0, coluna=0;
+    if(!celulaEm(pos, linha, coluna)) return false;
+
+    Tabuleiro& tabuleiro = partida->getTabuleiro();
+    if(tabuleiro.get_defensor(linha, coluna)) {
+        std::cout << "[aviso] celula ocupada\n";
+        return false;
+    }
+
+    Economia& economia = partida->getEconomia();
+    Defensor* novo = nullptr;
+    bool posicionado = false;
+    try {
+        novo=FabricaDeEntidades::criar_defensor(m_selecionado);
+        const int custo = novo->get_custo();
+
+        if(economia.getSaldo()<custo){
+            delete novo;
+            std::cout "[aviso] saldo insuficiente (" << economia.getSaldo() << " < " << custo << ")\n";
+            return false;
+        }
+
+        tabuleiro.validar_e_posicionar(novo, linha, coluna);
+        posicionado = true;
+        economia.removerSaldo(custo);
+        std::cout << "[posicionado] " << m_selecionado << " em (" << linha << ", " << coluna << ")\n";
+    } catch (const std::exception& e) {
+        if (novo && !posicionado) delete novo;
+        std::cout << "[aviso] " << e.what() << "\n";
+    }
+    return posicionado;
+
+}
