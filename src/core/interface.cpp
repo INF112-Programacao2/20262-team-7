@@ -63,6 +63,30 @@ namespace {
         janela.draw(t);
         return caixa.size.x;
     }
+
+        // true: barra de vida sempre aparece. false: so quando o defensor esta machucado.
+    const bool VIDA_SEMPRE_VISIVEL = true;
+
+    // Barra de vida centrada em x, com o topo em y: verde, amarela ou vermelha conforme a vida
+    void desenharBarraDeVida(sf::RenderWindow& janela, float x, float y, int vida, int vidaMax) {
+        if (vidaMax <= 0) return;
+
+        const float larguraBarra = 30.0f;
+        const float alturaBarra = 6.0f;
+        const float razao = std::clamp(static_cast<float>(vida) / static_cast<float>(vidaMax), 0.0f, 1.0f);
+
+        sf::RectangleShape fundo({larguraBarra, alturaBarra});
+        fundo.setPosition({x - larguraBarra / 2.0f, y});
+        fundo.setFillColor(sf::Color(0, 0, 0, 190));
+        janela.draw(fundo);
+
+        sf::Color cor = razao > 0.6f ? sf::Color(80, 220, 80) : razao > 0.3f ? sf::Color(255, 210, 60) : sf::Color(240, 70, 70);
+
+        sf::RectangleShape cheia({std::round((larguraBarra - 2.0f) * razao), alturaBarra - 2.0f});
+        cheia.setPosition({x - larguraBarra / 2.0f + 1.0f, y + 1.0f});
+        cheia.setFillColor(cor);
+        janela.draw(cheia);
+    }
 }
 
 Interface::Interface() {
@@ -192,6 +216,19 @@ void Interface::desenharTabuleiro(sf::RenderWindow& janela, const Tabuleiro& tab
         janela.draw(sombra);
 
         desenharImagem(janela, "tiro.png", x, y - 4.0f, 48.0f); // sai na altura do peito
+    }
+
+    // Barras de vida dos defensores (por cima dos desenhos, no pe de cada celula)
+    for (int l = 0; l < tabuleiro.get_linhas(); l++) {
+        for (int c = 0; c < tabuleiro.get_colunas(); c++) {
+            Defensor* d = tabuleiro.get_defensor(l, c);
+            if (!d) continue;
+
+            if (VIDA_SEMPRE_VISIVEL || d->get_vida() < d->get_vida_maxima()) {
+                desenharBarraDeVida(janela, std::round(pixelX(c)), std::round(pixelY(l)) + 14.0f,
+                                    d->get_vida(), d->get_vida_maxima());
+            }
+        }
     }
 }
 
