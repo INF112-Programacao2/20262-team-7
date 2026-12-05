@@ -72,27 +72,30 @@ void Aplicacao::tratarTecla(sf::Keyboard::Key tecla)
     switch (m_estado)
     {
     case Estado::Menu:
-    // Atalho de teclado (o botão "Jogar" faz a mesma coisa)
-    if (tecla == sf::Keyboard::Key::Enter) mudarEstado(Estado::Jogando); break;
+        // Atalho de teclado (o botão "Jogar" faz a mesma coisa)
+        if (tecla == sf::Keyboard::Key::Enter) {
+            mudarEstado(Estado::Jogando);
+        }
+        break;
 
     case Estado::Jogando:
-        if (tecla ==
-            sf::Keyboard::Key::Escape ||
-                tecla == sf::Keyboard::Key::P ||
-                tecla == sf::Keyboard::Key::Space) {
-                mudarEstado(Estado::Pausado);
+        if (tecla == sf::Keyboard::Key::Escape ||
+            tecla == sf::Keyboard::Key::P ||
+            tecla == sf::Keyboard::Key::Space) {
+            mudarEstado(Estado::Pausado);
         } else {
-                selecionarPorTecla(tecla);
+            selecionarPorTecla(tecla);
         }
         break;
 
-     case Estado::Pausado:
+    case Estado::Pausado:
         if (tecla == sf::Keyboard::Key::Escape ||
-                tecla == sf::Keyboard::Key::P ||
-                tecla == sf::Keyboard::Key::Space) {
-                mudarEstado(Estado::Jogando);
+            tecla == sf::Keyboard::Key::P ||
+            tecla == sf::Keyboard::Key::Space) {
+            mudarEstado(Estado::Jogando);
         }
         break;
+
     case Estado::Vitoria:
     case Estado::Derrota:
         break; // etapa 4
