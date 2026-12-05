@@ -8,6 +8,8 @@
 #include "Reprovacao.h"
 #include <stdexcept>
 
+// Verifica se existe esse tipo de entidade, se não existe, lança exceção, que será tratada em outro arquivo.
+
 Defensor* FabricaDeEntidades::criar_defensor(const std::string& tipo) {
   if (tipo == "estudante")
     return new EstudanteDeInformatica();

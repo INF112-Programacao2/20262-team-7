@@ -24,6 +24,7 @@ public:
   // causa dano a ele e fica inativo.
   void detectar_colisao(Tabuleiro& tabuleiro);
 
+  // Getters
   bool esta_ativo() const;
   int get_linha() const;
   double get_coluna() const;

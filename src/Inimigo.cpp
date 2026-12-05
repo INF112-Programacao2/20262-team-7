@@ -84,6 +84,7 @@ void Inimigo::atualizar(Tabuleiro& tabuleiro, Economia&, Nucleo& nucleo) {
   }
 }
 
+// Ao morrer, credita seu "valor" à economia do jogador
 void Inimigo::creditar_recompensa(Economia& economia) {
   economia.adicionarSaldo(recompensa);
 }
