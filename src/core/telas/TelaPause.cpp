@@ -18,31 +18,15 @@ void TelaPause::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse) {
     m_interface.desenharBotao(janela, m_menu.area, m_menu.texto, m_menu.area.contains(mouse));
 }
 
-void TelaPause::cancelarConfirmacao() {
-    m_confirmando = false;
-    m_reiniciar.texto = "Reiniciar";
-}
-
 void TelaPause::tratarClique(sf::Vector2f pos) {
-    if (m_reiniciar.area.contains(pos)) {
-        if (m_confirmando) {
-            cancelarConfirmacao();
-            m_gerenciador.reiniciarPartida();   // segundo clique: confirmou
-        } else {
-            m_confirmando = true;               // primeiro clique: pede confirmação
-            m_reiniciar.texto = "Confirmar?";
-        }
-        return;
-    }
-
-    cancelarConfirmacao(); // clicar em qualquer outro lugar cancela
-
     if (m_continuar.area.contains(pos)) {
         m_gerenciador.mudarEstado(Estado::Jogando);
+    } else if (m_reiniciar.area.contains(pos)) {
+        m_gerenciador.pedirConfirmacao(AcaoConfirmacao::Reiniciar);
     } else if (m_comoJogar.area.contains(pos)) {
         m_gerenciador.mudarEstado(Estado::ComoJogar);
     } else if (m_menu.area.contains(pos)) {
-        m_gerenciador.mudarEstado(Estado::Inicial);
+        m_gerenciador.pedirConfirmacao(AcaoConfirmacao::Sair);
     }
 }
 
