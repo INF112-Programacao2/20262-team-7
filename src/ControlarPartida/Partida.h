@@ -64,6 +64,10 @@ public:
     Nucleo& getNucleo();
     GerenciadorDeOndas& getGerenciadorDeOndas();
     float getTempoDecorrido() const;
+
+    // Perguntam ao estado atual se a partida acabou (a tela usa para trocar de tela)
+    bool venceu() const;
+    bool perdeu() const;
 };
 
 #endif // Partida_h
