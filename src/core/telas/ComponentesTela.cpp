@@ -45,6 +45,12 @@ ComponentesTela::ComponentesTela() {
     }
     m_fonteTexto.setSmooth(false);
 
+    const std::string fonteLeve = Interface::DIR_FONTES + "PixelifySans-Regular.ttf";
+    if (!m_fonteLeve.openFromFile(fonteLeve)) {
+        throw ImagemNaoEncontradaException(fonteLeve);
+    }
+    m_fonteLeve.setSmooth(false);
+
     const std::string aviso = Mapa::DIR_IMAGENS + "aviso.png";
     if (!m_aviso.loadFromFile(aviso)) {
         throw ImagemNaoEncontradaException(aviso);
@@ -134,6 +140,17 @@ void ComponentesTela::titulo(sf::RenderWindow& janela, const std::string& texto,
     t.setFillColor(cor);
     t.setOutlineColor(AZUL_ESCURO);
     t.setOutlineThickness(2.5);
+    centralizar(t, centro);
+    janela.draw(t);
+}
+
+// overload -> específico para TelaInicial que não tem contorno
+void ComponentesTela::titulo(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
+                             sf::Vector2f centro, sf::Color cor, float contorno) {
+    sf::Text t(m_fonte, sf::String::fromUtf8(texto.begin(), texto.end()), tamanho);
+    t.setFillColor(cor);
+    t.setOutlineColor(AZUL_ESCURO);
+    t.setOutlineThickness(contorno);
     centralizar(t, centro);
     janela.draw(t);
 }
@@ -318,4 +335,22 @@ void ComponentesTela::estatisticas(sf::RenderWindow& janela, int onda, int total
     caixaEstatistica(janela, sf::FloatRect({351.f, 318.f}, {98.f, 47.f}), "NÚCLEO",
                      std::to_string(vida) + "/" + std::to_string(vidaMax), vida <= 0 ? VERMELHO : AMARELO);
     caixaEstatistica(janela, sf::FloatRect({463.f, 318.f}, {98.f, 47.f}), "TEMPO", tempo, AMARELO);
+}
+
+// Texto alinhado à esquerda (tela como jogar)
+void ComponentesTela::textoEsquerda(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
+                                    sf::Vector2f pos, sf::Color cor, bool negrito) {
+    const sf::Font& fonte = negrito ? m_fonteTexto : m_fonteLeve;
+
+    sf::Text t(fonte, sf::String::fromUtf8(texto.begin(), texto.end()), tamanho);
+    t.setFillColor(cor);
+
+    sf::Text referencia(fonte, "H", tamanho);
+
+    const sf::FloatRect b = t.getLocalBounds();
+    const sf::FloatRect r = referencia.getLocalBounds();
+
+    t.setOrigin({b.position.x, r.position.y + r.size.y / 2.f});
+    t.setPosition({std::round(pos.x), std::round(pos.y)});
+    janela.draw(t);
 }

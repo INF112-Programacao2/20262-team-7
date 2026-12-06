@@ -13,7 +13,7 @@ namespace {
     // Medidas do design, em unidades do jogo (800x600)
     const sf::FloatRect PAINEL({210.f, 150.f}, {380.f, 320.f});
     const sf::FloatRect AREA_CONFETES({320.f, 168.f}, {160.f, 76.f});
-    const sf::FloatRect CAIXA_CAMINHO({300.f, 343.f}, {200.f, 28.f});
+    const sf::FloatRect CAIXA_CAMINHO({300.f, 326.f}, {200.f, 28.f});
     const sf::FloatRect AREA_VOLTAR({248.f, 380.f}, {144.f, 44.f});
     const sf::FloatRect AREA_SAIR({408.f, 380.f}, {144.f, 44.f});
 
@@ -47,9 +47,6 @@ void TelaHeadless::desenhar(sf::RenderWindow& janela, sf::Vector2f /*mouse*/) {
     // Título em duas linhas
     ui.titulo(janela, "RELATÓRIO", TAMANHO_TITULO, {400.f, 271.f}, AMARELO);
     ui.titulo(janela, "GERADO!",   TAMANHO_TITULO, {400.f, 297.f}, AMARELO);
-
-    ui.textoCorpo(janela, "O arquivo foi salvo com sucesso.", TAMANHO_TEXTO,
-                  {400.f, 331.f}, sf::Color::White, LARGURA_MAX_TEXTO);
 
     // Onde achar o relatório (caminho a partir da raiz do projeto)
     ui.caixaIcone(janela, CAIXA_CAMINHO);

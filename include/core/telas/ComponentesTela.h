@@ -15,6 +15,8 @@ class ComponentesTela {
                         const std::string& texto, bool destacado);
         void titulo(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
                     sf::Vector2f centro, sf::Color cor = sf::Color(255, 220, 60));
+        void titulo(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
+                    sf::Vector2f centro, sf::Color cor, float contorno);
         void iconeAviso(sf::RenderWindow& janela, sf::Vector2f centro);
 
         // Cartão de escolha (ex.: modo de jogo): borda, cabeçalho com o título e corpo.
@@ -43,6 +45,9 @@ class ComponentesTela {
         void estatisticas(sf::RenderWindow& janela, int onda, int totalOndas,
                           int vida, int vidaMax, int segundos);
 
+        void textoEsquerda(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
+                   sf::Vector2f pos, sf::Color cor, bool negrito = false);
+
     private:
         const sf::Texture& imagem(const std::string& arquivo); // carrega na primeira vez
         void caixaEstatistica(sf::RenderWindow& janela, sf::FloatRect area, const std::string& rotulo,
@@ -50,6 +55,7 @@ class ComponentesTela {
 
         sf::Font m_fonte;      // PressStart2P (títulos, botões e valores)
         sf::Font m_fonteTexto; // PixelifySans (rótulos pequenos e textos de corpo)
+        sf::Font m_fonteLeve;
         sf::Texture m_aviso;   // assets/imagens/aviso.png
         std::map<std::string, sf::Texture> m_imagens; // sprites já carregados
 };
