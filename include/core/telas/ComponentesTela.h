@@ -45,6 +45,9 @@ class ComponentesTela {
         void estatisticas(sf::RenderWindow& janela, int onda, int totalOndas,
                           int vida, int vidaMax, int segundos);
 
+        void textoEsquerda(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
+                   sf::Vector2f pos, sf::Color cor, bool negrito = false);
+
     private:
         const sf::Texture& imagem(const std::string& arquivo); // carrega na primeira vez
         void caixaEstatistica(sf::RenderWindow& janela, sf::FloatRect area, const std::string& rotulo,
@@ -52,6 +55,7 @@ class ComponentesTela {
 
         sf::Font m_fonte;      // PressStart2P (títulos, botões e valores)
         sf::Font m_fonteTexto; // PixelifySans (rótulos pequenos e textos de corpo)
+        sf::Font m_fonteLeve;
         sf::Texture m_aviso;   // assets/imagens/aviso.png
         std::map<std::string, sf::Texture> m_imagens; // sprites já carregados
 };
