@@ -472,10 +472,39 @@ void Interface::desenharCamadaEscura(sf::RenderWindow &janela, std::uint8_t opac
 
 void Interface::desenharAvisoOnda(sf::RenderWindow &janela, const std::string &texto)
 {
-    sf::RectangleShape faixa({Mapa::LARGURA_JOGO, 70.f});
-    faixa.setPosition({0.f, 265.f});
-    faixa.setFillColor(sf::Color(0, 0, 0, 140));
-    janela.draw(faixa);
+    const sf::Color AMARELO(255, 220, 60);
+    const sf::Color AZUL_PAINEL(36, 36, 94);
+    const sf::Color ROXO(88, 88, 176);
 
-    desenharTextoCentralizado(janela, texto, 40, {Mapa::LARGURA_JOGO / 2.f, Mapa::ALTURA_JOGO / 2.f}, sf::Color(255, 225, 90), 3.f);
+    const float centroX = Mapa::LARGURA_JOGO / 2.f;
+    const float centroY = Mapa::ALTURA_JOGO / 2.f;
+    const float largura = 380.f;
+    const float altura  = 60.f;
+    const float x = centroX - largura / 2.f;
+    const float y = centroY - altura / 2.f;
+
+    // Sombra 
+    sf::RectangleShape sombra({largura, altura});
+    sombra.setPosition({x + 2.f, y + 3.f});
+    sombra.setFillColor(sf::Color(0, 0, 0, 90));
+    janela.draw(sombra);
+
+    // Painel com borda amarela fina (para dentro)
+    sf::RectangleShape painel({largura, altura});
+    painel.setPosition({x, y});
+    painel.setFillColor(sf::Color(AZUL_PAINEL.r, AZUL_PAINEL.g, AZUL_PAINEL.b, 225));
+    painel.setOutlineColor(AMARELO);
+    painel.setOutlineThickness(-2.f);
+    janela.draw(painel);
+
+    // Linha interna roxa, como nos outros painéis
+    sf::RectangleShape interno({largura - 10.f, altura - 10.f});
+    interno.setPosition({x + 5.f, y + 5.f});
+    interno.setFillColor(sf::Color::Transparent);
+    interno.setOutlineColor(ROXO);
+    interno.setOutlineThickness(-1.f);
+    janela.draw(interno);
+
+    // Texto sem contorno
+    desenharTextoCentralizado(janela, texto, 30, {centroX, centroY}, AMARELO, 0.f);
 }
