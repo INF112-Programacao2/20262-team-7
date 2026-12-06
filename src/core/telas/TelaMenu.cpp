@@ -100,13 +100,13 @@ void TelaMenu::desenhar(sf::RenderWindow& janela, sf::Vector2f mouse) {
 
 void TelaMenu::escolher(int modo) {
     m_destacado = modo;
+    m_linhaHeadless1.clear();
+    m_linhaHeadless2.clear();
 
     if (modo == 0) {
-        m_linhaHeadless1.clear();
-        m_linhaHeadless2.clear();
         m_gerenciador.mudarEstado(Estado::ComoJogar); // Interativo: vai para as instruções
-    } else {
-        executarHeadless();                           // Headless: roda o arquivo e mostra o resultado
+    } else if (executarHeadless()) {
+        m_gerenciador.mudarEstado(Estado::Headless);  // deu certo: mostra o resultado
     }
 }
 
@@ -151,20 +151,17 @@ void TelaMenu::tratarMouseMovido(sf::Vector2f pos) {
     }
 }
 
-void TelaMenu::executarHeadless() {
-    // Le headless/entrada.txt e grava headless/saida.txt
+bool TelaMenu::executarHeadless() {
     const ResultadoHeadless r = ExecutorHeadless::executar(ARQUIVO_ENTRADA, ARQUIVO_SAIDA);
 
     if (!r.ok) {
-        // Deu erro: fica nesta tela para o jogador ver o que aconteceu
         m_linhaHeadless1 = "Erro no modo headless";
         m_linhaHeadless2 = r.mensagem;
         m_corHeadless = sf::Color(255, 90, 90);
         std::cout << "[headless] ERRO: " << r.mensagem << "\n";
-        return;
+        return false;
     }
 
-    // Arquivo gravado: volta para a tela inicial
     std::cout << "[headless] " << r.resultado << " (gravado em " << ARQUIVO_SAIDA << ")\n";
-    m_gerenciador.mudarEstado(Estado::Inicial);
+    return true;
 }

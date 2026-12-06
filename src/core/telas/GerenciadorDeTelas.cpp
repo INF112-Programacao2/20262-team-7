@@ -9,6 +9,7 @@
 #include "core/telas/TelaComoJogar.h"
 #include "core/telas/TelaMenu.h"
 #include "core/telas/TelaConfirmacao.h"
+#include "core/telas/TelaHeadless.h"
 
 GerenciadorDeTelas::GerenciadorDeTelas(Aplicacao& app, Interface& interface)
     : m_app(app) {
@@ -20,6 +21,7 @@ GerenciadorDeTelas::GerenciadorDeTelas(Aplicacao& app, Interface& interface)
     m_telas[Estado::Pausado] = std::make_unique<TelaPause>(*this, interface);
     m_telas[Estado::Vitoria] = std::make_unique<TelaVitoria>(*this, interface);
     m_telas[Estado::Derrota] = std::make_unique<TelaDerrota>(*this, interface);
+    m_telas[Estado::Headless] = std::make_unique<TelaHeadless>(*this, interface);
 }
 
 // Retorna a tela atual (menu, jogando, pausado, vitoria, derrota)

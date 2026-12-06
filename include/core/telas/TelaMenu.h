@@ -27,7 +27,7 @@ class TelaMenu : public Tela {
 
         void escolher(int modo);
         void voltar();
-        void executarHeadless(); // le headless/entrada.txt e grava headless/saida.txt
+        bool executarHeadless(); // le headless/entrada.txt e grava headless/saida.txt -> se executou, retorna true
 };
 
 #endif
