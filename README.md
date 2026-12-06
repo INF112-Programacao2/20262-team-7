@@ -208,32 +208,50 @@ A onda 1 começa **10 s** depois do início da partida, para dar tempo de posici
 ## 🚀 Como compilar e executar
 
 ### Requisitos
-
-- `g++` com suporte a C++17 e `make`
-- **SFML 3** *(o código usa a API da SFML 3; a versão 2.x não compila)*:
-  - **Windows (MSYS2):** instale o pacote `sfml` do ambiente utilizado, por exemplo:
-    ```bash
-    pacman -S mingw-w64-ucrt-x86_64-sfml
-    ```
-  - **Linux:** o pacote da sua distribuição precisa ser da versão 3; caso esteja na 2.x, compile a SFML 3 pelo código-fonte.
-
+ 
+| Ferramenta | Para que serve |
+| :--- | :--- |
+| **g++** *(C++17)* | Compilador do projeto |
+| **make** | Lê o `Makefile` e automatiza a compilação |
+| **Git** | Sistema de controle de versão, usado para clonar o repositório e mantê-lo atualizado com `git pull` |
+| **SFML 3** | Biblioteca da interface gráfica *(o código usa a API da SFML 3; a versão 2.x não compila)* |
+ 
+**Windows (MSYS2):**
+ 
+1. Instale o [MSYS2](https://www.msys2.org/) e abra o terminal **MSYS2 UCRT64** pelo menu Iniciar.
+   > Use sempre esse terminal para compilar. O CMD e o PowerShell não reconhecem os comandos usados pelo `Makefile` (`find`, `mkdir -p` e `rm -rf`).
+2. Atualize o MSYS2 *(se a janela fechar sozinha, abra-a de novo e execute `pacman -Su`)*:
+```bash
+pacman -Syu
+```
+3. Instale o compilador, o `make`, o Git e a SFML 3:
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gcc make git mingw-w64-ucrt-x86_64-sfml
+```
+ 
+**Linux:** instale o `g++`, o `make` e o Git pelo gerenciador de pacotes da distribuição. A SFML precisa ser da versão 3:
+ 
+- **Arch / Manjaro:** `sudo pacman -S base-devel git sfml` já instala tudo, com a SFML 3.
+- **Ubuntu 26.04 ou mais recente:** `sudo apt install build-essential git libsfml-dev` já instala a SFML 3.
+- **Ubuntu 25.10 ou anterior** *(como o 24.04)*: o `apt` instala a SFML 2.6, que não é compatível. Compile a SFML 3 pelo código-fonte seguindo o [guia oficial da SFML](https://www.sfml-dev.org/tutorials/3.0/getting-started/build-from-source/).
+ 
 **1. Baixe o projeto:**
-
+ 
 ```bash
 git clone https://github.com/INF112-Programacao2/20262-team-7.git
 cd 20262-team-7
 ```
-
+ 
 **2. Compile e rode** *(sempre a partir da **raiz do projeto**, onde ficam o `Makefile` e a pasta `assets/`)*:
-
+ 
 ```bash
 make IniciarPartida
 ```
-
+ 
 Isso compila tudo na pasta `build/` e abre o jogo (a primeira compilação demora um pouco). Para apagar os arquivos compilados, execute `make clean`.
-
+ 
 > ⚠️ Se aparecer `No targets specified and no makefile found`, o terminal não está na raiz do projeto. Se as imagens não forem encontradas, também é sinal de que o programa não foi executado a partir da raiz.
-
+ 
 ---
 
 ### Modo headless
