@@ -19,20 +19,21 @@ Comandos: 9
 [passo 100 | 10.0 s] POSICIONAR professor (3,3): ok (custo 50, saldo 100)
 [passo 100 | 10.0 s] POSICIONAR estudante (4,2): recusado, célula ocupada por Estudante de Informática
 [passo 100 | 10.0 s] fim dos comandos: a partida continua sem novas jogadas até terminar
-[passo 182 | 18.2 s] núcleo atingido: -5 (vida 15/20)
+[passo 162 | 16.2 s] núcleo atingido: -5 (vida 15/20)
 [passo 222 | 22.2 s] onda 2 de 2 em andamento
 [passo 222 | 22.2 s] núcleo atingido: -5 (vida 10/20)
-[passo 334 | 33.4 s] núcleo atingido: -5 (vida 5/20)
-[passo 364 | 36.4 s] núcleo atingido: -5 (vida 0/20)
-[passo 364 | 36.4 s] o núcleo foi destruído: DERROTA
+[passo 364 | 36.4 s] núcleo atingido: -5 (vida 5/20)
+[passo 429 | 42.9 s] defensores destruídos: 1 (restam 6)
+[passo 471 | 47.1 s] núcleo atingido: -5 (vida 0/20)
+[passo 471 | 47.1 s] o núcleo foi destruído: DERROTA
 
 === RESULTADO ===
 RESULTADO: DERROTA
-Tempo da partida: 36.4 s (364 passos)
+Tempo da partida: 47.1 s (471 passos)
 Onda alcançada: 2 de 2
 Vida do núcleo: 0/20
-Saldo final: 180 fichas
+Saldo final: 215 fichas
 Fichas gastas: 125
 Defensores posicionados: 7 (comandos recusados: 1)
-Defensores sobreviventes: 7
-Inimigos restantes no tabuleiro: 3
+Defensores sobreviventes: 6
+Inimigos restantes no tabuleiro: 2
