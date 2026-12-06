@@ -2,6 +2,7 @@
 #define INTERFACE_H
 
 #include <SFML/Graphics.hpp>
+#include <map>
 #include <string>
 #include <vector>
 #include <cstdint>
@@ -45,15 +46,19 @@ public:
     void desenharAvisoOnda(sf::RenderWindow &janela, const std::string &texto);
 
     // HUD (cada parte cuida do próprio desenho e da própria entrada)
-    HudStatus &status() { return m_status; }
-    HudCards &cards() { return m_cards; }
-    HudBotoes &botoes() { return m_botoes; }
+    HudStatus &status();
+    HudCards &cards();
+    HudBotoes &botoes();
 
 private:
     struct Personagem
     {
-        std::string imagem; // arquivo em assets/imagens/
-        int linha, coluna;  // celula do mapa onde fica
+        // arquivo em assets/imagens/
+        std::string imagem;
+
+        // celula do mapa onde fica
+        int linha;
+        int coluna;
     };
 
     // Carrega a textura na primeira vez; lanca ImagemNaoEncontradaException se falhar
@@ -64,8 +69,12 @@ private:
                         float tamanho = Mapa::TAMANHO_TILE, std::uint8_t opacidade = 255,
                         sf::Color cor = sf::Color::White);
 
-    // Explosao e numero de dano quando um inimigo bate em um defensor
-    void desenharDanosDosInimigos(sf::RenderWindow &janela, const Tabuleiro &tabuleiro);
+    // Numero flutuante ("-5", "+20"...) subindo e sumindo sobre a celula. prog vai de 0 a 1.
+    void desenharNumeroDeDano(sf::RenderWindow &janela, float x, float y, const std::string &texto,
+                              float prog, sf::Color cor);
+
+    // Numeros de dano, cura e fichas geradas, sobre defensores e inimigos
+    void desenharDanos(sf::RenderWindow &janela, const Tabuleiro &tabuleiro);
 
     // A ORDEM IMPORTA: m_estilo vem antes dos HUDs, que guardam referência a ele,
     // e o construtor deve inicializá-los nessa mesma ordem.

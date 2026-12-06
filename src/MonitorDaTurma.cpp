@@ -23,15 +23,21 @@ std::string MonitorDaTurma::get_descricao() const {
 
 // A cada intervalo, cura os defensores vivos nas células vizinhas, inclusive nas
 // diagonais. O monitor não cura a si mesmo, e a cura não passa da vida máxima.
+// Se curou alguém, registra a ação (a interface usa isso para marcar quem curou).
 void MonitorDaTurma::atualizar(Tabuleiro& tabuleiro, Economia&, Nucleo&) {
   if (!pronto_para_agir())
     return;
 
+  bool curou = false;
   for (int l = linha - get_alcance(); l <= linha + get_alcance(); l++)
     for (int c = get_coluna() - get_alcance(); c <= get_coluna() + get_alcance(); c++) {
       Defensor* vizinho = tabuleiro.get_defensor(l, c);
-      if (vizinho != nullptr && vizinho != this && vizinho->esta_viva())
+      if (vizinho != nullptr && vizinho != this && vizinho->esta_viva()) {
         vizinho->curar(CURA);
+        curou = true;
+      }
     }
+  if (curou)
+    registrar_acao();
   reiniciar_intervalo();
 }

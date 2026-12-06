@@ -41,6 +41,11 @@ public:
 
     // Mesma coisa, mas com fluxos (útil para testar sem arquivos)
     static ResultadoHeadless executar(std::istream& entrada, std::ostream& saida);
+
+    static const std::string& getCaminhoSaida(); // Exibe o caminho do último arquivo de saída gravado (ou vazio se não houve saída)
+
+private:
+    static std::string s_caminhoSaida;
 };
 
 #endif

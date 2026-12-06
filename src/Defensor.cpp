@@ -47,9 +47,13 @@ void Defensor::avancar_recarga_compra() {
 }
 
 void Defensor::curar(int quantidade) {
+    const int antes = vida;
     vida += quantidade;
     if(vida > vida_maxima)
       vida = vida_maxima;
+
+    if (vida > antes)  // Defensor com vida cheia não registra cura
+      registrar_cura(vida - antes);
 }
 
 bool Defensor::pronto_para_agir() {
