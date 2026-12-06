@@ -437,6 +437,12 @@ namespace {
     }
 }
 
+std::string ExecutorHeadless::s_caminhoSaida; 
+
+const std::string& ExecutorHeadless::getCaminhoSaida() {
+    return s_caminhoSaida;
+}
+
 ResultadoHeadless ExecutorHeadless::executar(std::istream& entrada, std::ostream& saida) {
     saida << "=== TOWER DEFENSE UFV - MODO HEADLESS ===\n";
 
@@ -471,13 +477,16 @@ ResultadoHeadless ExecutorHeadless::executar(const std::string& caminhoEntrada,
         std::filesystem::create_directories(destino.parent_path(), ec);
     }
 
-    std::ofstream saida(caminhoSaida);
+        std::ofstream saida(caminhoSaida);
     if (!saida) {
         ResultadoHeadless r;
         r.resultado = "ERRO";
         r.mensagem = "não foi possível gravar " + caminhoSaida;
-        return r;
+        return r;                       // caminhoSaida vazio: nada foi gerado
     }
 
-    return executar(entrada, saida);
+    ResultadoHeadless r = executar(entrada, saida);
+    saida.close();
+    s_caminhoSaida = caminhoSaida;
+    return r;
 }
