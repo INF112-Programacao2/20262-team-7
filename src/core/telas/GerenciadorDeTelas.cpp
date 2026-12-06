@@ -139,3 +139,5 @@ void GerenciadorDeTelas::reiniciarPartida() {
 // Retorna a partida atual, se houver, ou nullptr caso contrário
 Partida* GerenciadorDeTelas::getPartida() const {return m_app.getPartida();}
 void GerenciadorDeTelas::fechar() { m_app.fechar(); }
+
+ComponentesTela& GerenciadorDeTelas::ui() { return m_ui; }

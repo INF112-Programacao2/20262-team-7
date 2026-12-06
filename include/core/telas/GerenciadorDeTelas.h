@@ -5,6 +5,7 @@
 #include <SFML/Graphics.hpp>
 #include "Estado.h"
 #include "Tela.h"
+#include "ComponentesTela.h"
 
 class Aplicacao;
 class Interface;
@@ -16,6 +17,7 @@ enum class AcaoConfirmacao { Reiniciar, Sair };
 class GerenciadorDeTelas {
     public:
         GerenciadorDeTelas(Aplicacao& app, Interface& interface);
+        ComponentesTela& ui();
 
         // Atualiza a tela atual (chamado a cada frame)
         void atualizar(float dt);
@@ -46,6 +48,8 @@ class GerenciadorDeTelas {
 
     private:
         Tela& telaAtual();
+
+        ComponentesTela m_ui;
 
         Aplicacao& m_app;
         Estado m_estado = Estado::Inicial;
