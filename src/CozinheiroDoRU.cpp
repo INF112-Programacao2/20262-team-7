@@ -25,6 +25,7 @@ std::string CozinheiroDoRU::get_descricao() const {
 void CozinheiroDoRU::atualizar(Tabuleiro&, Economia& economia, Nucleo&) {
   if (pronto_para_agir()) {
     economia.adicionarSaldo(FICHAS);
+    registrar_ganho(FICHAS);
     reiniciar_intervalo();
   }
 }

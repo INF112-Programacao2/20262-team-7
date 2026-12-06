@@ -14,11 +14,24 @@ protected:
   int vida;
   int vida_maxima;
 
-  // Efeito visual de dano (flash + número). Medido em ciclos do jogo.
-  int passo_do_dano;  // valor do relógio quando levou dano pela última vez
-  int ultimo_dano;    // quanto de vida perdeu nesse golpe
+  // Efeitos visuais (dano, cura, ganho de fichas). Medidos em ciclos do jogo.
+  // Dano sofrido
+  int passo_do_dano;
+  int ultimo_dano;
 
-  static int relogio_passos; // conta os ciclos do jogo
+  // Vida recuperada
+  int passo_da_cura;
+  int ultima_cura;
+
+  // Fichas geradas (cozinheiro)
+  int passo_do_ganho;
+  int ultimo_ganho;
+
+  // Acao executada (ex.: o monitor curou). Sem valor, so o momento.
+  int passo_da_acao;
+
+  // Conta os ciclos do jogo
+  static int relogio_passos;
 
 public:
   Entidade(int _linha, double _coluna, int vidaMaxima);
@@ -38,13 +51,22 @@ public:
   int get_vida();
   int get_vida_maxima();
 
-  // Chamar UMA vez no começo de cada ciclo (Partida::executarCiclo)
-  static void avancar_relogio() { ++relogio_passos; }
+  // Chamar UMA vez no comeco de cada ciclo (Partida::executarCiclo)
+  static void avancar_relogio();
 
-  // 0 = levou dano neste ciclo; valor grande = nunca ou faz tempo (so para animacao)
-  int get_passos_desde_dano() const { return relogio_passos - passo_do_dano; }
-  // Quanto de vida perdeu no ultimo golpe sofrido
-  int get_ultimo_dano() const { return ultimo_dano; }
+  // 0 = aconteceu neste ciclo; valor grande = nunca ou faz tempo (so para animacao)
+  int get_passos_desde_dano() const;
+  int get_ultimo_dano() const;
+  int get_passos_desde_cura() const;
+  int get_ultima_cura() const;
+  int get_passos_desde_ganho() const;
+  int get_ultimo_ganho() const;
+  int get_passos_desde_acao() const;
+
+  // Chamados por quem gera o efeito (so para o efeito visual)
+  void registrar_cura(int valor);
+  void registrar_ganho(int valor);
+  void registrar_acao();
 };
 
 #endif
