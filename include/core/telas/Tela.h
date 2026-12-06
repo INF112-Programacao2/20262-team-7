@@ -10,6 +10,7 @@ class Interface;
 struct Botao {
     sf::FloatRect area; // área do botão (em pixels)
     std::string texto; // texto do botão
+    std::string tecla = "";  // etiqueta de tecla
 };
 
 // Representa uma tela do jogo (menu, jogando, pausado, vitoria, derrota)

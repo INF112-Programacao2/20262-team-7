@@ -21,7 +21,6 @@ public:
 
     explicit HudBotoes(EstiloHud &estilo) : m_estilo(estilo) {}
 
-    // 'pausado' deixa o botão de pausa em destaque
     void desenhar(sf::RenderWindow &janela, bool pausado);
 
     // Clique do mouse (coordenadas do JOGO)
