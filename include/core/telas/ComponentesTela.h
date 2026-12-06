@@ -15,6 +15,8 @@ class ComponentesTela {
                         const std::string& texto, bool destacado);
         void titulo(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
                     sf::Vector2f centro, sf::Color cor = sf::Color(255, 220, 60));
+        void titulo(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
+                    sf::Vector2f centro, sf::Color cor, float contorno);
         void iconeAviso(sf::RenderWindow& janela, sf::Vector2f centro);
 
         // Cartão de escolha (ex.: modo de jogo): borda, cabeçalho com o título e corpo.

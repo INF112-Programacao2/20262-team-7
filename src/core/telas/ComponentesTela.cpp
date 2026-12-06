@@ -138,6 +138,17 @@ void ComponentesTela::titulo(sf::RenderWindow& janela, const std::string& texto,
     janela.draw(t);
 }
 
+// overload -> específico para TelaInicial que não tem contorno
+void ComponentesTela::titulo(sf::RenderWindow& janela, const std::string& texto, unsigned tamanho,
+                             sf::Vector2f centro, sf::Color cor, float contorno) {
+    sf::Text t(m_fonte, sf::String::fromUtf8(texto.begin(), texto.end()), tamanho);
+    t.setFillColor(cor);
+    t.setOutlineColor(AZUL_ESCURO);
+    t.setOutlineThickness(0);
+    centralizar(t, centro);
+    janela.draw(t);
+}
+
 void ComponentesTela::iconeAviso(sf::RenderWindow& janela, sf::Vector2f c) {
     const sf::Vector2u t = m_aviso.getSize();
     const float escala = TAMANHO_AVISO / static_cast<float>(t.x);
