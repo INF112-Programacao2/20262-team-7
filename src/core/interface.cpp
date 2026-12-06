@@ -439,7 +439,7 @@ void Interface::desenharBotao(sf::RenderWindow &janela, sf::FloatRect area,
     fundo.setOutlineThickness(2.f);
     janela.draw(fundo);
 
-    sf::Text t(m_fonte, texto, 26);
+    sf::Text t(m_fonte, sf::String::fromUtf8(texto.begin(), texto.end()), 26);
     t.setFillColor(destacado ? sf::Color(255, 220, 60) : sf::Color::White);
     // Centraliza o texto no meio do botão
     sf::FloatRect b = t.getLocalBounds();
@@ -452,7 +452,7 @@ void Interface::desenharBotao(sf::RenderWindow &janela, sf::FloatRect area,
 void Interface::desenharTextoCentralizado(sf::RenderWindow &janela, const std::string &texto, unsigned tamanho,
                                           sf::Vector2f centro, sf::Color cor, float contorno)
 {
-    sf::Text t(m_fonte, texto, tamanho);
+    sf::Text t(m_fonte, sf::String::fromUtf8(texto.begin(), texto.end()), tamanho);
     t.setFillColor(cor);
     t.setOutlineColor(sf::Color::Black);
     t.setOutlineThickness(contorno);
