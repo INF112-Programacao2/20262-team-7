@@ -106,7 +106,7 @@ void GerenciadorDeTelas::confirmar() {
     if (m_acaoPendente == AcaoConfirmacao::Reiniciar) {
         reiniciarPartida();               // começa uma partida nova e já volta a jogar
     } else {
-        mudarEstado(Estado::Inicial);     // abandona a partida e vai para a tela inicial
+        fechar();
     }
 }
 

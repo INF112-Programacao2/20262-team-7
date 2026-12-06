@@ -70,6 +70,6 @@ void TelaVitoria::executar(int indice) {
     if (indice == 0) {
         m_gerenciador.reiniciarPartida();
     } else {
-        m_gerenciador.mudarEstado(Estado::Inicial);
+        m_gerenciador.fechar();
     }
 }
