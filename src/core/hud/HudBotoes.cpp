@@ -32,7 +32,7 @@ sf::FloatRect HudBotoes::area(int i)
                          {TAMANHO, TAMANHO});
 }
 
-void HudBotoes::desenhar(sf::RenderWindow &janela, bool pausado)
+void HudBotoes::desenhar(sf::RenderWindow &janela, bool /*destacado*/)
 {
     ViewDeJanela view(janela);
 
