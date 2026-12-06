@@ -2,7 +2,7 @@
 #define TELAMENU
 #include "Tela.h"
 
-// Tela de escolha do modo de jogo (botões Interativo, Headless e Enter)
+// Tela de escolha do modo de jogo: dois cartões (Interativo e Headless) e o botão Voltar
 class TelaMenu : public Tela {
     public:
         TelaMenu(GerenciadorDeTelas& gerenciador, Interface& interface);
@@ -14,18 +14,19 @@ class TelaMenu : public Tela {
         void aoSair() override { m_linhaHeadless1.clear(); m_linhaHeadless2.clear(); } // some o resultado ao sair da tela
 
     private:
-        Botao m_interativo;
-        Botao m_headless;
-        Botao m_enter;
+        sf::FloatRect m_interativo; // área do cartão Interativo
+        sf::FloatRect m_headless;   // área do cartão Headless
+        Botao m_voltar;
 
-        int m_destacado = 0;          // botão em destaque (amarelo): 0 = Interativo, 1 = Headless
-        
-        // Resultado do modo headless, mostrado embaixo dos botoes (vazio = nada a mostrar)
+        int m_destacado = 0;  // cartão em destaque (amarelo): 0 = Interativo, 1 = Headless
+
+        // Resultado do modo headless: aparece no lugar da descrição do cartão Headless (vazio = nada a mostrar)
         std::string m_linhaHeadless1;
         std::string m_linhaHeadless2;
         sf::Color m_corHeadless = sf::Color::White;
 
         void escolher(int modo);
+        void voltar();
         void executarHeadless(); // le headless/entrada.txt e grava headless/saida.txt
 };
 
