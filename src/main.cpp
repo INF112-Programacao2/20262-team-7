@@ -51,7 +51,7 @@ int main() {
         app.setPartida(&partida);
         app.rodar();   // loop do jogo; só volta quando a janela é fechada
     }
-    catch (const ImagemNaoEncontradaException& e) {
+    catch (const AssetNaoEncontradoException& e) {
         // Acontece quando o programa não é executado a partir da raiz do projeto
         std::cerr << "[ERRO] " << e.what() << "\n"
                   << "Rode o programa a partir da raiz do projeto (onde fica a pasta assets/)."

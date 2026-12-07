@@ -1,5 +1,5 @@
 #include "core/telas/ComponentesTela.h"
-#include "core/interface.h"   // DIR_FONTES e ImagemNaoEncontradaException
+#include "core/interface.h"   // DIR_FONTES e AssetNaoEncontradoException
 #include "core/mapa.h"        // Mapa::DIR_IMAGENS
 #include <algorithm>
 #include <cmath>
@@ -35,25 +35,25 @@ namespace {
 ComponentesTela::ComponentesTela() {
     const std::string fonte = Interface::DIR_FONTES + "PressStart2P-Regular.ttf";
     if (!m_fonte.openFromFile(fonte)) {
-        throw ImagemNaoEncontradaException(fonte);
+        throw AssetNaoEncontradoException(fonte);
     }
     m_fonte.setSmooth(false);
 
     const std::string fonteTexto = Interface::DIR_FONTES + "PixelifySans-Bold.ttf";
     if (!m_fonteTexto.openFromFile(fonteTexto)) {
-        throw ImagemNaoEncontradaException(fonteTexto);
+        throw AssetNaoEncontradoException(fonteTexto);
     }
     m_fonteTexto.setSmooth(false);
 
     const std::string fonteLeve = Interface::DIR_FONTES + "PixelifySans-Regular.ttf";
     if (!m_fonteLeve.openFromFile(fonteLeve)) {
-        throw ImagemNaoEncontradaException(fonteLeve);
+        throw AssetNaoEncontradoException(fonteLeve);
     }
     m_fonteLeve.setSmooth(false);
 
     const std::string aviso = Mapa::DIR_IMAGENS + "aviso.png";
     if (!m_aviso.loadFromFile(aviso)) {
-        throw ImagemNaoEncontradaException(aviso);
+        throw AssetNaoEncontradoException(aviso);
     }
 
     // Carrega os sprites das telas de fim de jogo agora, para falhar cedo se algum faltar
@@ -250,7 +250,7 @@ const sf::Texture& ComponentesTela::imagem(const std::string& arquivo) {
     sf::Texture textura;
     const std::string caminho = Mapa::DIR_IMAGENS + arquivo;
     if (!textura.loadFromFile(caminho)) {
-        throw ImagemNaoEncontradaException(caminho);
+        throw AssetNaoEncontradoException(caminho);
     }
     return m_imagens.emplace(arquivo, std::move(textura)).first->second;
 }

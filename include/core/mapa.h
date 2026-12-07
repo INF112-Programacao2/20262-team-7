@@ -4,7 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include <string>
-#include "ImagemNaoEncontradaException.h"
+#include "AssetNaoEncontradoException.h"
 
 class Mapa {
 public:

@@ -8,7 +8,7 @@
 // O GerenciadorDeTelas é o dono; as telas usam por m_gerenciador.ui().
 class ComponentesTela {
     public:
-        ComponentesTela(); // carrega fontes e imagens; lança ImagemNaoEncontradaException se faltar
+        ComponentesTela(); // carrega fontes e imagens; lança AssetNaoEncontradoException se faltar
 
         void painel(sf::RenderWindow& janela, sf::FloatRect area);
         void botaoTecla(sf::RenderWindow& janela, sf::FloatRect area, const std::string& tecla,

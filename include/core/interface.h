@@ -8,7 +8,7 @@
 #include <cstdint>
 
 #include "mapa.h"
-#include "ImagemNaoEncontradaException.h"
+#include "AssetNaoEncontradoException.h"
 
 #include "core/hud/EstiloHud.h"
 #include "core/hud/HudStatus.h"
@@ -61,7 +61,7 @@ private:
         int coluna;
     };
 
-    // Carrega a textura na primeira vez; lanca ImagemNaoEncontradaException se falhar
+    // Carrega a textura na primeira vez; lanca AssetNaoEncontradoException se falhar
     const sf::Texture &textura(const std::string &arquivo);
 
     // Desenha a imagem centralizada no ponto (x, y), em pixels, ajustada ao tamanho de um tile

@@ -21,9 +21,9 @@ int main() {
         tabuleiro.adicionar_projetil(new Projetil(1, 4.0, 0.5, 10, Mapa::COLUNAS_JOGO));
 
         Aplicacao app;
-        app.setTabuleiro(&tabuleiro);
+        //app.setTabuleiro(&tabuleiro);
         app.rodar();
-    } catch (const ImagemNaoEncontradaException& e) {
+    } catch (const AssetNaoEncontradoException& e) {
         std::cerr << "[ERRO] " << e.what() << "\n"
                   << "Rode o programa a partir da raiz do projeto (onde fica a pasta assets/)."
                   << std::endl;

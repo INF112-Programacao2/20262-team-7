@@ -2,18 +2,18 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
-#include "core/interface.h" // TODO: ajuste para o header onde ImagemNaoEncontradaException está declarada
+#include "core/interface.h"
 
 EstiloHud::EstiloHud(const std::string &dirImagens, const std::string &dirFontes)
     : m_dirImagens(dirImagens)
 {
     const std::string titulo = dirFontes + "PixelifySans-Bold.ttf";
     if (!m_fonteTitulo.openFromFile(titulo))
-        throw ImagemNaoEncontradaException(titulo);
+        throw AssetNaoEncontradoException(titulo);
 
     const std::string numeros = dirFontes + "PressStart2P-Regular.ttf";
     if (!m_fonteNumeros.openFromFile(numeros))
-        throw ImagemNaoEncontradaException(numeros);
+        throw AssetNaoEncontradoException(numeros);
     m_fonteNumeros.setSmooth(false);
 }
 
@@ -26,7 +26,7 @@ const sf::Texture &EstiloHud::textura(const std::string &arquivo)
     const std::string caminho = m_dirImagens + arquivo;
     sf::Texture tex;
     if (!tex.loadFromFile(caminho))
-        throw ImagemNaoEncontradaException(caminho);
+        throw AssetNaoEncontradoException(caminho);
 
     tex.setSmooth(false); // pixel art
     std::cout << "[OK] " << arquivo << " carregada com sucesso!" << std::endl;

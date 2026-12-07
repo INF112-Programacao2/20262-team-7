@@ -22,7 +22,7 @@ int main() {
         Aplicacao app;
         app.setPartida(&partida);
         app.rodar();
-    } catch (const ImagemNaoEncontradaException& e) {
+    } catch (const AssetNaoEncontradoException& e) {
         std::cerr << "[ERRO] " << e.what() << "\n"
                   << "Rode o programa a partir da raiz do projeto (onde fica a pasta assets/)."
                   << std::endl;

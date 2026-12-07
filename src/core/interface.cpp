@@ -171,13 +171,13 @@ Interface::Interface()
     const std::string fonte = DIR_FONTES + "PixelifySans-Bold.ttf";
     if (!m_fonte.openFromFile(fonte))
     {
-        throw ImagemNaoEncontradaException(fonte);
+        throw AssetNaoEncontradoException(fonte);
     }
 
     const std::string fonteNumeros = DIR_FONTES + "PressStart2P-Regular.ttf";
     if (!m_fonteNumeros.openFromFile(fonteNumeros))
     {
-        throw ImagemNaoEncontradaException(fonteNumeros);
+        throw AssetNaoEncontradoException(fonteNumeros);
     }
     m_fonteNumeros.setSmooth(false);
 }

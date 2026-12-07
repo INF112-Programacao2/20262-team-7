@@ -4,7 +4,7 @@ Mapa::Mapa() : m_spriteFundo(m_texturaFundo) {
     const std::string caminho = DIR_IMAGENS + "mapa.png";
 
     if (!m_texturaFundo.loadFromFile(caminho)) {
-        throw ImagemNaoEncontradaException(caminho);
+        throw AssetNaoEncontradoException(caminho);
     }
 
     m_texturaFundo.setSmooth(false);
